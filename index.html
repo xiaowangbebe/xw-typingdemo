@@ -592,6 +592,154 @@
       .word-meaning .mean-label { color: var(--text-3); margin-right: 6px; }
       .word-meaning .mean-val { color: var(--text-2); }
 
+      .word-audio-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        border: 1px solid var(--border);
+        background: rgba(232,133,61,0.08);
+        color: var(--primary);
+        font-size: 18px;
+        cursor: pointer;
+        transition: all 0.25s ease;
+        position: relative;
+        margin-left: 12px;
+        vertical-align: middle;
+      }
+      .word-audio-btn:hover {
+        background: var(--primary);
+        color: #0a0c10;
+        border-color: var(--primary);
+        transform: scale(1.08);
+        box-shadow: 0 0 18px rgba(232,133,61,0.4);
+      }
+      .word-audio-btn.playing {
+        background: var(--primary);
+        color: #0a0c10;
+        animation: audioPulse 0.8s ease-in-out infinite;
+      }
+      .word-audio-btn.loading::after {
+        content: "";
+        position: absolute;
+        inset: -3px;
+        border-radius: 50%;
+        border: 2px solid var(--primary);
+        border-top-color: transparent;
+        animation: spin 0.6s linear infinite;
+      }
+      @keyframes audioPulse {
+        0%,100% { box-shadow: 0 0 8px rgba(232,133,61,0.5); }
+        50% { box-shadow: 0 0 22px rgba(232,133,61,0.9); }
+      }
+      @keyframes spin { to { transform: rotate(360deg); } }
+
+      .word-audio-btn .audio-icon { line-height: 1; }
+
+      .audio-tooltip {
+        position: absolute;
+        bottom: calc(100% + 10px);
+        left: 50%;
+        transform: translateX(-50%) translateY(5px);
+        background: var(--bg-2);
+        border: 1px solid var(--primary);
+        color: var(--primary);
+        font-family: "Share Tech Mono", monospace;
+        font-size: 11px;
+        letter-spacing: 1px;
+        padding: 8px 14px;
+        border-radius: 4px;
+        white-space: nowrap;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.25s, transform 0.25s;
+        z-index: 50;
+        clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+      }
+      .audio-tooltip.show {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+      }
+      .audio-tooltip::after {
+        content: "";
+        position: absolute;
+        top: 100%;
+        left: 50%;
+        transform: translateX(-50%);
+        border: 5px solid transparent;
+        border-top-color: var(--primary);
+      }
+
+      .word-hanzi-row {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0;
+        flex-wrap: wrap;
+      }
+
+      .education-notice {
+        margin-top: 18px;
+        padding: 14px 18px;
+        background: rgba(79,195,247,0.04);
+        border-left: 3px solid var(--accent);
+        clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+        font-family: "Noto Sans SC", sans-serif;
+        font-size: 12px;
+        line-height: 1.8;
+        color: var(--text-2);
+        letter-spacing: 0.5px;
+      }
+      .education-notice .notice-title {
+        color: var(--accent);
+        font-weight: 600;
+        font-size: 11px;
+        letter-spacing: 2px;
+        margin-bottom: 6px;
+        display: block;
+      }
+      .education-notice .notice-steps {
+        color: var(--text-3);
+        font-size: 11px;
+        letter-spacing: 0.3px;
+        margin-top: 4px;
+      }
+      .education-notice .notice-steps strong {
+        color: var(--primary);
+        font-weight: 500;
+      }
+
+      .level-card .card-audio-btn {
+        position: absolute;
+        bottom: 12px;
+        right: 14px;
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        border: 1px solid var(--border);
+        background: var(--bg-2);
+        color: var(--text-3);
+        font-size: 14px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s;
+        z-index: 2;
+      }
+      .level-card .card-audio-btn:hover {
+        background: var(--primary);
+        color: #0a0c10;
+        border-color: var(--primary);
+      }
+      .level-card .card-audio-btn.playing {
+        background: var(--primary);
+        color: #0a0c10;
+        animation: audioPulse 0.8s ease-in-out infinite;
+      }
+
       .input-zone { margin-top: 24px; position: relative; }
       .input-zone::before {
         content: "▶";
@@ -1018,6 +1166,7 @@
       }
 
     </style>
+    <style id="dynamicExtra"></style>
   </head>
   <body>
     <canvas id="particleCanvas"></canvas>
@@ -1120,11 +1269,23 @@
           </div>
 
           <div class="word-display-area">
-            <div class="word-hanzi" id="wordHanzi">按 下 任 意 键 开 始</div>
+            <div class="word-hanzi-row">
+              <div class="word-hanzi" id="wordHanzi">按 下 任 意 键 开 始</div>
+              <button class="word-audio-btn" id="wordAudioBtn" title="真人发音示范" style="display:none;">
+                <span class="audio-icon">🔊</span>
+                <span class="audio-tooltip">音频资源接入中，敬请期待</span>
+              </button>
+            </div>
             <div class="word-pinyin" id="wordPinyin"></div>
             <div class="word-meaning" id="wordMeaning">
               <span class="mean-label">释义</span>
               <span class="mean-val">准备就绪，等待输入</span>
+            </div>
+            <div class="education-notice" id="eduNotice">
+              <span class="notice-title">◆ 学习指引 · LANGUAGE LEARNING GUIDE</span>
+              打字练习培养<span style="color:var(--accent);">拼音意识与词汇熟悉度</span>。真正掌握温州话需要结合真人发音跟读。
+              <br/>
+              <span class="notice-steps">建议：<strong>①看拼音</strong> → <strong>②听发音</strong>(点击 🔊) → <strong>③跟读</strong> → <strong>④打字巩固</strong></span>
             </div>
           </div>
 
@@ -1313,88 +1474,103 @@
     </div>
 
     <script>
+    /* ================================================================
+     * 瓯键 OUJIAN · 温州话拼音打字辅助训练系统
+     * 核心 JS 逻辑 — 单文件原生 JS，零依赖
+     * ================================================================ */
+
+    // ---------- 数据层 ----------
+    // 内部数据使用 caret 格式 (如 ni^45)，比较时将用户输入规范化为相同格式
+    // audioUrl 预留真人发音 URL 接入温州市图书馆"温州话资源库"(wzhzyk.db.wzlib.cn)
     const LEVELS = [
       {
         name: "初识瓯音",
-        desc: "单字基础 · 8声入门",
+        desc: "单字基础 · 八声入门",
         words: [
-          { char: "人", pinyin: "nang^31", mean: "人" },
-          { char: "大", pinyin: "dau^6", mean: "大" },
-          { char: "好", pinyin: "ho^33", mean: "好" },
-          { char: "我", pinyin: "nga^45", mean: "我" },
-          { char: "水", pinyin: "syu^45", mean: "水" },
-          { char: "山", pinyin: "sa^33", mean: "山" },
-          { char: "鱼", pinyin: "ngv^31", mean: "鱼" },
-          { char: "火", pinyin: "hu^45", mean: "火" },
-          { char: "门", pinyin: "mang^31", mean: "门" },
-          { char: "目", pinyin: "mo^8", mean: "眼睛" }
+          { char: "人", pinyin: "nang^11", mean: "人", audioUrl: "" },
+          { char: "大", pinyin: "deu^6", mean: "大", audioUrl: "" },
+          { char: "好", pinyin: "ho^33", mean: "好", audioUrl: "" },
+          { char: "我", pinyin: "nga^45", mean: "我", audioUrl: "" },
+          { char: "水", pinyin: "syu^45", mean: "水", audioUrl: "" },
+          { char: "山", pinyin: "sa^33", mean: "山", audioUrl: "" },
+          { char: "鱼", pinyin: "ngeiu^2", mean: "鱼", audioUrl: "" },
+          { char: "火", pinyin: "hu^45", mean: "火", audioUrl: "" },
+          { char: "门", pinyin: "mang^2", mean: "门", audioUrl: "" },
+          { char: "目", pinyin: "mo^8", mean: "眼睛", audioUrl: "" }
         ]
       },
       {
         name: "日常对答",
         desc: "问候交际 · 生活用语",
         words: [
-          { char: "你好", pinyin: "ni^45 ho^33", mean: "问候" },
-          { char: "再会", pinyin: "zai^42 we^11", mean: "再见" },
-          { char: "谢谢", pinyin: "zia^6 zia^6", mean: "感谢" },
-          { char: "吃饭", pinyin: "tshya^42 va^8", mean: "用餐" },
-          { char: "老师", pinyin: "lau^45 syu^33", mean: "教师" },
-          { char: "同学", pinyin: "dong^31 ghu^31", mean: "同学" },
-          { char: "上课", pinyin: "zang^45 kho^42", mean: "上课" },
-          { char: "作业", pinyin: "dzo^8 ghyi^8", mean: "作业" },
-          { char: "阿爸", pinyin: "a^7 pa^42", mean: "爸爸" },
-          { char: "阿妈", pinyin: "a^7 ma^33", mean: "妈妈" }
+          { char: "你好", pinyin: "ni^45 ho^33", mean: "问候", audioUrl: "" },
+          { char: "再会", pinyin: "zai^42 we^11", mean: "再见", audioUrl: "" },
+          { char: "谢谢", pinyin: "zia^6 zia^6", mean: "感谢", audioUrl: "" },
+          { char: "吃饭", pinyin: "tshya^42 va^8", mean: "用餐", audioUrl: "" },
+          { char: "老师", pinyin: "lau^45 syu^33", mean: "教师", audioUrl: "" },
+          { char: "同学", pinyin: "dong^2 ghu^2", mean: "同学", audioUrl: "" },
+          { char: "上课", pinyin: "zang^45 kho^42", mean: "上课", audioUrl: "" },
+          { char: "作业", pinyin: "dzo^8 ghyi^8", mean: "作业", audioUrl: "" },
+          { char: "阿爸", pinyin: "a^7 pa^42", mean: "爸爸", audioUrl: "" },
+          { char: "阿妈", pinyin: "a^7 ma^33", mean: "妈妈", audioUrl: "" }
         ]
       },
       {
         name: "数字时节",
         desc: "数目记时 · 日用数字",
         words: [
-          { char: "一", pinyin: "iai^7", mean: "1" },
-          { char: "二", pinyin: "nyi^6", mean: "2" },
-          { char: "三", pinyin: "sa^33", mean: "3" },
-          { char: "四", pinyin: "sy^42", mean: "4" },
-          { char: "五", pinyin: "ng^45", mean: "5" },
-          { char: "六", pinyin: "lo^8", mean: "6" },
-          { char: "七", pinyin: "tshai^7", mean: "7" },
-          { char: "八", pinyin: "po^7", mean: "8" },
-          { char: "九", pinyin: "jau^45", mean: "9" },
-          { char: "十", pinyin: "zai^8", mean: "10" }
+          { char: "一", pinyin: "iai^7", mean: "1", audioUrl: "" },
+          { char: "二", pinyin: "nyi^6", mean: "2", audioUrl: "" },
+          { char: "三", pinyin: "sa^33", mean: "3", audioUrl: "" },
+          { char: "四", pinyin: "sy^42", mean: "4", audioUrl: "" },
+          { char: "五", pinyin: "ng^45", mean: "5", audioUrl: "" },
+          { char: "六", pinyin: "lo^8", mean: "6", audioUrl: "" },
+          { char: "七", pinyin: "tshai^7", mean: "7", audioUrl: "" },
+          { char: "八", pinyin: "po^7", mean: "8", audioUrl: "" },
+          { char: "九", pinyin: "jau^45", mean: "9", audioUrl: "" },
+          { char: "十", pinyin: "zai^8", mean: "10", audioUrl: "" }
         ]
       },
       {
         name: "市井烟火",
         desc: "街巷俗语 · 生活百态",
         words: [
-          { char: "卵饭", pinyin: "lae^6 va^6", mean: "炒饭" },
-          { char: "鞋拖", pinyin: "ha^31 tha^33", mean: "拖鞋" },
-          { char: "闹热", pinyin: "nyau^6 nyi^8", mean: "热闹" },
-          { char: "天光", pinyin: "thi^33 kuao^33", mean: "早晨" },
-          { char: "黄昏", pinyin: "wang^31 hu^33", mean: "傍晚" },
-          { char: "该訾那", pinyin: "ke^33 zy^45 na^33", mean: "怎么办" },
-          { char: "娒", pinyin: "me^33", mean: "孩子" },
-          { char: "物事", pinyin: "mai^8 zy^6", mean: "东西" },
-          { char: "厝", pinyin: "tshu^42", mean: "房子" },
-          { char: "徛", pinyin: "ggi^34", mean: "站立" }
+          { char: "卵饭", pinyin: "lae^6 va^6", mean: "炒饭", audioUrl: "" },
+          { char: "鞋拖", pinyin: "ha^2 tha^33", mean: "拖鞋", audioUrl: "" },
+          { char: "闹热", pinyin: "nyau^6 nyi^8", mean: "热闹", audioUrl: "" },
+          { char: "天光", pinyin: "thi^33 kuao^33", mean: "早晨", audioUrl: "" },
+          { char: "黄昏", pinyin: "wang^2 hu^33", mean: "傍晚", audioUrl: "" },
+          { char: "该訾那", pinyin: "ke^33 zy^45 na^33", mean: "怎么办", audioUrl: "" },
+          { char: "娒", pinyin: "me^33", mean: "孩子", audioUrl: "" },
+          { char: "物事", pinyin: "mai^8 zy^6", mean: "东西", audioUrl: "" },
+          { char: "厝", pinyin: "tshu^42", mean: "房子", audioUrl: "" },
+          { char: "徛", pinyin: "ggi^4", mean: "站立", audioUrl: "" }
         ]
       },
       {
         name: "瓯语童谣",
         desc: "非遗传承 · 文化瑰宝",
         words: [
-          { char: "吃馄饨", pinyin: "chyai^7 wang^31 dang^6", mean: "童谣" },
-          { char: "叮叮当", pinyin: "ding^33 ding^33 taao^33", mean: "童谣名" },
-          { char: "月光光", pinyin: "nyv^8 kuao^33 kuao^33", mean: "童谣" },
-          { char: "温州话", pinyin: "iang^33 ciou^33 gho^6", mean: "温州话" },
-          { char: "八仙过海", pinyin: "po^7 si^33 gu^42 he^45", mean: "成语" },
-          { char: "龙船", pinyin: "lieu^31 dzy^31", mean: "龙舟" },
-          { char: "鼓词", pinyin: "gu^45 zy^31", mean: "温州曲艺" },
-          { char: "瓯绣", pinyin: "iau^33 siu^42", mean: "温州刺绣" },
-          { char: "瓯塑", pinyin: "iau^33 so^7", mean: "温州雕塑" },
-          { char: "瓯剧", pinyin: "iau^33 jyü^7", mean: "温州戏剧" }
+          { char: "吃馄饨", pinyin: "chyai^7 wang^2 dang^6", mean: "童谣", audioUrl: "" },
+          { char: "叮叮当", pinyin: "ding^33 ding^33 taao^33", mean: "童谣名", audioUrl: "" },
+          { char: "月光光", pinyin: "nyv^8 kuao^33 kuao^33", mean: "童谣", audioUrl: "" },
+          { char: "温州话", pinyin: "iang^33 ciou^33 gho^6", mean: "温州话", audioUrl: "" },
+          { char: "八仙过海", pinyin: "po^7 si^33 gu^42 he^45", mean: "成语", audioUrl: "" },
+          { char: "龙船", pinyin: "lieu^2 dzy^2", mean: "龙舟", audioUrl: "" },
+          { char: "鼓词", pinyin: "gu^45 zy^2", mean: "温州曲艺", audioUrl: "" },
+          { char: "瓯绣", pinyin: "iau^33 siu^42", mean: "温州刺绣", audioUrl: "" },
+          { char: "瓯塑", pinyin: "iau^33 so^7", mean: "温州雕塑", audioUrl: "" },
+          { char: "瓯剧", pinyin: "iau^33 jyü^7", mean: "温州戏剧", audioUrl: "" }
         ]
       }
     ];
+
+    // 自由练习从 5 关所有词条中取
+    const FREE_POOL = (function() {
+      const p = [];
+      LEVELS.forEach(function(lv) { lv.words.forEach(function(w) { p.push(w); }); });
+      return p;
+    })();
 
     const SHENGMU = [
       { i: "p", c: "巴" }, { i: "ph", c: "怕" }, { i: "b", c: "病" },
@@ -1424,63 +1600,349 @@
       { i: "nyu", c: "女" }
     ];
 
+    // ---------- 状态层 ----------
+    const state = {
+      mode: "free",
+      currentLevelIdx: 0,
+      currentWord: null,
+      currentTargetRaw: "",
+      segments: [],
+      inputBuffer: "",
+      wordIndex: 0,
+      levelWords: [],
+      startTime: null,
+      elapsedMs: 0,
+      timerId: null,
+      correctChars: 0,
+      wrongChars: 0,
+      completedWords: 0,
+      soundEnabled: true,
+      isActive: false,
+      isComposing: false,
+      deadKeyPending: false,
+      speedTestTotal: 60,
+      speedTestRemaining: 60,
+      totalTyped: 0,
+      currentWordErrors: 0
+    };
+
+    // ---------- 工具函数 ----------
+    function safeLS(key, val) {
+      try {
+        if (val === undefined) return JSON.parse(localStorage.getItem(key));
+        if (val === null) { localStorage.removeItem(key); return null; }
+        localStorage.setItem(key, JSON.stringify(val));
+        return true;
+      } catch (e) { return null; }
+    }
+
+    function saveScore(levelIdx, data) {
+      const scores = safeLS("oujian_scores") || {};
+      const key = "level_" + levelIdx;
+      if (!scores[key] || data.cpm > (scores[key].cpm || 0)) {
+        scores[key] = data;
+        safeLS("oujian_scores", scores);
+      }
+    }
+
+    function loadScores() {
+      return safeLS("oujian_scores") || {};
+    }
+
+    // 上标映射
+    const SS_MAP = { "0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹" };
+    function toSuperscript(s) {
+      let r = "";
+      for (let i = 0; i < s.length; i++) r += SS_MAP[s[i]] || s[i];
+      return r;
+    }
+
+    // 将词条拼音转为显示格式 (ni^45 -> ni⁴⁵)，保留空格分隔音节
+    function toDisplayPinyin(raw) {
+      return raw.replace(/(\w+)\^(\d+)/g, function(_, base, tone) {
+        return base + toSuperscript(tone);
+      });
+    }
+
+    // 将用户输入规范化：移除空格、将上标数字转普通数字
+    function normalizeInput(raw) {
+      // 上标 -> 普通
+      const sup = { "⁰":"0","¹":"1","²":"2","³":"3","⁴":"4","⁵":"5","⁶":"6","⁷":"7","⁸":"8","⁹":"9" };
+      let out = "";
+      for (let i = 0; i < raw.length; i++) {
+        const ch = raw[i];
+        if (sup[ch] !== undefined) out += sup[ch];
+        else if (ch !== " " && ch !== "\u3000") out += ch;
+      }
+      return out;
+    }
+
+    // 构建渲染段：将 raw 拼音拆分为带 startIdx / endIdx 的片段
+    function buildSegments(rawPinyin) {
+      const segs = [];
+      const parts = rawPinyin.split(" ");
+      let idx = 0;
+      for (let i = 0; i < parts.length; i++) {
+        const part = parts[i];
+        if (!part) continue;
+        const caretPos = part.indexOf("^");
+        let base, tone;
+        if (caretPos >= 0) {
+          base = part.substring(0, caretPos);
+          tone = part.substring(caretPos + 1);
+        } else {
+          base = part;
+          tone = "";
+        }
+        const displayTone = toSuperscript(tone);
+        const displayFull = base + displayTone;
+
+        // 为 part 中每个字符构建 {raw, display} 数组
+        const chars = [];
+        for (let j = 0; j < part.length; j++) {
+          chars.push({ raw: part[j], display: part[j] });
+        }
+        // 对 tone 位置范围的字符，将其 display 替换为上标版本
+        if (caretPos >= 0) {
+          // tone 范围：caretPos+1 到 part.length-1
+          let toneIdx = 0;
+          for (let j = caretPos + 1; j < part.length; j++) {
+            chars[j].display = displayTone[toneIdx] || chars[j].display;
+            toneIdx++;
+          }
+        }
+
+        segs.push({
+          base: base,
+          tone: tone,
+          displayTone: displayTone,
+          displayFull: displayFull,
+          rawPart: part,
+          chars: chars,
+          startIdx: idx,
+          endIdx: idx + part.length
+        });
+        idx += part.length;
+      }
+      return segs;
+    }
+
+    // 格式化时间
+    function fmtTime(ms) {
+      const s = Math.floor(ms / 1000);
+      const m = Math.floor(s / 60);
+      const sec = s % 60;
+      return (m < 10 ? "0" : "") + m + ":" + (sec < 10 ? "0" : "") + sec;
+    }
+
+    // 评级
+    function getGrade(cpm, acc) {
+      if (acc >= 0.95 && cpm >= 40) return "S";
+      if (acc >= 0.90 && cpm >= 30) return "A";
+      if (acc >= 0.80 && cpm >= 20) return "B";
+      return "C";
+    }
+
+    function gradeLabel(g) {
+      return { S: "MASTER", A: "EXCELLENT", B: "GOOD", C: "KEEP PRACTICING" }[g] || "—";
+    }
+
+    // ---------- 音效系统（Web Audio API） ----------
     let audioCtx = null;
+
     function initAudio() {
       if (!audioCtx) {
         try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
       }
     }
+
     function playTone(type) {
       if (!state.soundEnabled || !audioCtx) return;
       try {
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
-        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        const now = audioCtx.currentTime;
+
         if (type === "correct") {
-          osc.type = "sine"; osc.frequency.value = 880;
-          gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.12);
-          osc.start(); osc.stop(audioCtx.currentTime + 0.12);
+          osc.type = "sine";
+          osc.frequency.value = 880;
+          gain.gain.setValueAtTime(0.15, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+          osc.start(now);
+          osc.stop(now + 0.05);
         } else if (type === "wrong") {
-          osc.type = "square"; osc.frequency.value = 180;
-          gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.2);
-          osc.start(); osc.stop(audioCtx.currentTime + 0.2);
+          osc.type = "square";
+          osc.frequency.value = 180;
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+          osc.start(now);
+          osc.stop(now + 0.12);
         } else if (type === "complete") {
-          osc.type = "triangle"; osc.frequency.value = 660;
-          gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.15);
-          osc.start(); osc.stop(audioCtx.currentTime + 0.15);
+          osc.type = "triangle";
+          osc.frequency.value = 660;
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+          osc.start(now);
+          osc.stop(now + 0.12);
           const osc2 = audioCtx.createOscillator();
           const gain2 = audioCtx.createGain();
-          osc2.connect(gain2); gain2.connect(audioCtx.destination);
-          osc2.type = "triangle"; osc2.frequency.value = 990;
-          gain2.gain.setValueAtTime(0.1, audioCtx.currentTime + 0.08);
-          gain2.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.25);
-          osc2.start(audioCtx.currentTime + 0.08); osc2.stop(audioCtx.currentTime + 0.25);
+          osc2.connect(gain2);
+          gain2.connect(audioCtx.destination);
+          osc2.type = "triangle";
+          osc2.frequency.value = 990;
+          gain2.gain.setValueAtTime(0.1, now + 0.06);
+          gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+          osc2.start(now + 0.06);
+          osc2.stop(now + 0.18);
         }
       } catch (e) {}
     }
 
-    function safeLS(key, val) {
-      try {
-        if (val === undefined) return JSON.parse(localStorage.getItem(key));
-        localStorage.setItem(key, JSON.stringify(val));
-        return true;
-      } catch (e) { return null; }
-    }
-    function saveScore(levelIdx, data) {
-      const scores = safeLS("oujian_scores") || {};
-      const key = "level_" + levelIdx;
-      if (!scores[key] || data.cpm > scores[key].cpm) {
-        scores[key] = data;
-        safeLS("oujian_scores", scores);
+    // ---------- 真人发音示范模块 ----------
+    // 音频资源接入接口：温州市图书馆"温州话资源库" wzhzyk.db.wzlib.cn
+    // 当前 audioUrl 字段为空，使用 Web Audio API 合成占位提示音
+    // 未来可通过 fetchAudioFromWZLibrary() 接入真实音频 URL
+
+    let currentPlayingAudio = null;
+
+    function playWordAudio(word) {
+      if (!word) return;
+      const btn = document.getElementById("wordAudioBtn");
+      const existing = word.audioUrl;
+
+      // 停止之前正在播放的音频
+      stopCurrentAudio();
+
+      if (existing && existing.trim() !== "") {
+        playRealAudio(existing, btn);
+      } else {
+        synthesizePlaceholderTone();
+        showAudioTooltip(btn);
       }
     }
-    function loadScores() {
-      return safeLS("oujian_scores") || {};
+
+    function playRealAudio(url, btn) {
+      try {
+        const audio = new Audio();
+        audio.src = url;
+        audio.preload = "auto";
+
+        if (btn) {
+          btn.classList.add("playing");
+        }
+
+        audio.addEventListener("ended", function() {
+          if (btn) btn.classList.remove("playing");
+          currentPlayingAudio = null;
+        });
+
+        audio.addEventListener("error", function() {
+          if (btn) btn.classList.remove("playing");
+          currentPlayingAudio = null;
+          showAudioTooltip(btn, "音频加载失败，请检查网络");
+          synthesizePlaceholderTone();
+        });
+
+        currentPlayingAudio = audio;
+        audio.play().catch(function() {
+          if (btn) btn.classList.remove("playing");
+          currentPlayingAudio = null;
+          showAudioTooltip(btn, "播放被浏览器阻止");
+        });
+      } catch (e) {
+        if (btn) btn.classList.remove("playing");
+        showAudioTooltip(btn, "播放失败");
+      }
     }
 
+    function stopCurrentAudio() {
+      if (currentPlayingAudio) {
+        try {
+          currentPlayingAudio.pause();
+          currentPlayingAudio.currentTime = 0;
+        } catch (e) {}
+        currentPlayingAudio = null;
+      }
+      document.querySelectorAll(".word-audio-btn.playing, .card-audio-btn.playing").forEach(function(b) {
+        b.classList.remove("playing");
+      });
+    }
+
+    function synthesizePlaceholderTone() {
+      if (!audioCtx) return;
+      try {
+        // 合成一个简短的"拨号"提示音：双音阶（模拟"待接入"状态）
+        const now = audioCtx.currentTime;
+        const osc1 = audioCtx.createOscillator();
+        const gain1 = audioCtx.createGain();
+        osc1.connect(gain1);
+        gain1.connect(audioCtx.destination);
+        osc1.type = "sine";
+        osc1.frequency.setValueAtTime(520, now);
+        osc1.frequency.linearRampToValueAtTime(420, now + 0.12);
+        gain1.gain.setValueAtTime(0.18, now);
+        gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+        osc1.start(now);
+        osc1.stop(now + 0.18);
+
+        const osc2 = audioCtx.createOscillator();
+        const gain2 = audioCtx.createGain();
+        osc2.connect(gain2);
+        gain2.connect(audioCtx.destination);
+        osc2.type = "sine";
+        osc2.frequency.setValueAtTime(660, now + 0.2);
+        osc2.frequency.linearRampToValueAtTime(520, now + 0.35);
+        gain2.gain.setValueAtTime(0.15, now + 0.2);
+        gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+        osc2.start(now + 0.2);
+        osc2.stop(now + 0.38);
+      } catch (e) {}
+    }
+
+    function showAudioTooltip(btn, customMsg) {
+      if (!btn) return;
+      const tooltip = btn.querySelector(".audio-tooltip");
+      if (!tooltip) return;
+      if (customMsg) tooltip.textContent = customMsg;
+      tooltip.classList.add("show");
+      clearTimeout(tooltip._hideTimer);
+      tooltip._hideTimer = setTimeout(function() {
+        tooltip.classList.remove("show");
+        if (customMsg) tooltip.textContent = "音频资源接入中，敬请期待";
+      }, 2200);
+    }
+
+    // ---------- 未来扩展接口 ----------
+    // 接入温州市图书馆"温州话资源库"(wzhzyk.db.wzlib.cn) 真实音频
+    // 或通过 AI 语音合成 / 真人录音 API 动态获取
+    function fetchAudioFromWZLibrary(char, pinyin) {
+      return new Promise(function(resolve) {
+        // TODO: 对接温州市图书馆 API
+        // const url = `https://wzhzyk.db.wzlib.cn/api/audio?char=${encodeURIComponent(char)}&pinyin=${encodeURIComponent(pinyin)}`;
+        // fetch(url).then(r => r.json()).then(data => resolve(data.audioUrl));
+        // 当前返回空字符串占位
+        resolve("");
+      });
+    }
+
+    // 未来：批量预加载当前关所有音频
+    function preloadLevelAudio(levelIdx) {
+      if (levelIdx < 0 || levelIdx >= LEVELS.length) return;
+      const words = LEVELS[levelIdx].words;
+      words.forEach(function(w) {
+        if (!w.audioUrl || w.audioUrl.trim() === "") {
+          fetchAudioFromWZLibrary(w.char, w.pinyin).then(function(url) {
+            if (url && url.trim()) {
+              w.audioUrl = url;
+            }
+          });
+        }
+      });
+    }
+
+    // ---------- Canvas 粒子背景 ----------
     let particles = [];
     let mouseX = -9999, mouseY = -9999;
     let pCanvas, pCtx;
@@ -1488,6 +1950,7 @@
     function initParticles() {
       pCanvas = document.getElementById("particleCanvas");
       pCtx = pCanvas.getContext("2d");
+
       function resize() {
         pCanvas.width = window.innerWidth;
         pCanvas.height = window.innerHeight;
@@ -1511,10 +1974,12 @@
       }
 
       pCanvas.addEventListener("mousemove", function(e) {
-        mouseX = e.clientX; mouseY = e.clientY;
+        mouseX = e.clientX;
+        mouseY = e.clientY;
       });
       pCanvas.addEventListener("mouseleave", function() {
-        mouseX = -9999; mouseY = -9999;
+        mouseX = -9999;
+        mouseY = -9999;
       });
 
       animateParticles();
@@ -1532,496 +1997,148 @@
           p.vx += (dx / dist) * force * 0.6;
           p.vy += (dy / dist) * force * 0.6;
         }
-        p.x += p.vx; p.y += p.vy;
+        p.x += p.vx;
+        p.y += p.vy;
         if (p.x < 0) { p.x = 0; p.vx *= -1; }
         if (p.x > pCanvas.width) { p.x = pCanvas.width; p.vx *= -1; }
         if (p.y < 0) { p.y = 0; p.vy *= -1; }
         if (p.y > pCanvas.height) { p.y = pCanvas.height; p.vy *= -1; }
-        p.vx *= 0.99; p.vy *= 0.99;
-        if (Math.abs(p.vx) < 0.05) p.vx += (Math.random() - 0.5) * 0.02;
-        if (Math.abs(p.vy) < 0.05) p.vy += (Math.random() - 0.5) * 0.02;
-
-        pCtx.beginPath();
-        pCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
         pCtx.fillStyle = p.color;
         pCtx.globalAlpha = p.alpha;
+        pCtx.beginPath();
+        pCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
         pCtx.fill();
-      }
-      for (let i = 0; i < particles.length; i++) {
-        for (let j = i + 1; j < particles.length; j++) {
-          const dx = particles[i].x - particles[j].x;
-          const dy = particles[i].y - particles[j].y;
-          const dist = Math.sqrt(dx * dx + dy * dy);
-          if (dist < 120) {
-            pCtx.beginPath();
-            pCtx.moveTo(particles[i].x, particles[i].y);
-            pCtx.lineTo(particles[j].x, particles[j].y);
-            pCtx.strokeStyle = "rgba(232, 133, 61, " + ((1 - dist / 120) * 0.15) + ")";
-            pCtx.lineWidth = 0.5;
-            pCtx.stroke();
-          }
-        }
       }
       pCtx.globalAlpha = 1;
       requestAnimationFrame(animateParticles);
     }
 
-    const state = {
-      mode: "free",
-      currentLevelIdx: 0,
-      currentWord: null,
-      currentTarget: "",
-      segments: [],
-      inputBuffer: "",
-      wordIndex: 0,
-      levelWords: [],
-      startTime: null,
-      elapsedTime: 0,
-      timerId: null,
-      correctChars: 0,
-      wrongChars: 0,
-      completedWords: 0,
-      soundEnabled: true,
-      isActive: false,
-      speedTestTime: 60,
-      speedTestRemaining: 60,
-      charPositions: [],
-      segStartIndices: []
-    };
+    // ---------- 渲染词条 ----------
+    function renderWord() {
+      state.segments = buildSegments(state.currentTargetRaw);
 
-    function getFreePool() {
-      const pool = [];
-      LEVELS.forEach(function(lv) { lv.words.forEach(function(w) { pool.push(w); }); });
-      return pool;
-    }
+      const hanziEl = document.getElementById("wordHanzi");
+      const pinyinEl = document.getElementById("wordPinyin");
+      const meanEl = document.getElementById("wordMeaning");
+      const audioBtn = document.getElementById("wordAudioBtn");
 
-    function parsePinyin(pinyin) {
-      const segs = [];
-      const parts = pinyin.split(" ");
-      let idx = 0;
-      for (let i = 0; i < parts.length; i++) {
-        const part = parts[i];
-        if (!part) continue;
-        const caretPos = part.indexOf("^");
-        let base, tone;
-        if (caretPos >= 0) {
-          base = part.substring(0, caretPos);
-          tone = part.substring(caretPos + 1);
-        } else {
-          base = part;
-          tone = "";
-        }
-        segs.push({
-          base: base,
-          tone: tone,
-          full: part,
-          startIdx: idx,
-          endIdx: idx + part.length
-        });
-        idx += part.length;
-      }
-      return segs;
-    }
+      hanziEl.textContent = state.currentWord ? state.currentWord.char : "";
+      meanEl.innerHTML = '<span class="mean-label">释义</span><span class="mean-val">' + (state.currentWord ? state.currentWord.mean : "") + '</span>';
 
-    function getSuperscriptTone(toneStr) {
-      const map = { "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹" };
-      let result = "";
-      for (let i = 0; i < toneStr.length; i++) {
-        result += map[toneStr[i]] || toneStr[i];
-      }
-      return result;
-    }
-
-    function setMode(mode) {
-      state.mode = mode;
-      document.querySelectorAll(".mode-tab").forEach(function(t) {
-        t.classList.toggle("active", t.dataset.mode === mode);
-      });
-      const grid = document.getElementById("levelGrid");
-      const modeName = document.getElementById("currentModeName");
-      if (mode === "level") {
-        grid.style.display = "grid";
-        modeName.textContent = "LEVEL MODE";
-        modeName.style.color = "var(--primary)";
+      // 显示/隐藏音频按钮
+      if (state.currentWord) {
+        audioBtn.style.display = "inline-flex";
       } else {
-        grid.style.display = "none";
-        modeName.textContent = mode === "free" ? "FREE MODE" : "SPEED TEST";
-        modeName.style.color = "var(--primary)";
+        audioBtn.style.display = "none";
       }
-      resetPractice();
-      if (mode === "free" || mode === "speed") {
-        setTimeout(function() { nextWord(); }, 100);
-      }
-    }
 
-    function renderLevelGrid() {
-      const grid = document.getElementById("levelGrid");
-      const scores = loadScores();
-      grid.innerHTML = "";
-      LEVELS.forEach(function(lv, idx) {
-        const card = document.createElement("div");
-        card.className = "level-card";
-        const bestScore = scores["level_" + idx];
-        const grade = bestScore ? bestScore.grade : "";
-        card.innerHTML =
-          '<div class="level-top">' +
-            '<div>' +
-              '<div class="level-number">LEVEL 0' + (idx + 1) + '</div>' +
-              '<div class="level-title">' + lv.name + '</div>' +
-              '<div class="level-desc">' + lv.desc + '</div>' +
-            '</div>' +
-            '<div class="level-grade ' + (grade ? 'has-grade grade-' + grade : '') + '">' + (grade || '-') + '</div>' +
-          '</div>' +
-          '<div class="level-stats">' +
-            '<span>BEST CPM: <span class="stat-val">' + (bestScore ? bestScore.cpm : '--') + '</span></span>' +
-            '<span>ACC: <span class="stat-val">' + (bestScore ? bestScore.acc + '%' : '--') + '</span></span>' +
-          '</div>';
-        card.addEventListener("click", function() {
-          startLevel(idx);
+      // 渲染拼音（分音节片段）
+      let html = "";
+      const targetLen = getTargetLen();
+      state.segments.forEach(function(seg, si) {
+        let segClass = "py-segment pending";
+        if (state.inputBuffer.length >= seg.endIdx) segClass = "py-segment correct";
+        else if (state.inputBuffer.length >= seg.startIdx) segClass = "py-segment current";
+        else if (si === 0) segClass = "py-segment current";
+
+        let charHtml = "";
+        seg.chars.forEach(function(ch, localIdx) {
+          const globalIdx = seg.startIdx + localIdx;
+          let cls = "";
+          if (globalIdx < state.inputBuffer.length) {
+            cls = (state.inputBuffer[globalIdx] === ch.raw) ? "char-correct" : "char-wrong";
+          } else if (globalIdx === state.inputBuffer.length && state.inputBuffer.length < targetLen) {
+            cls = "char-current";
+          }
+          charHtml += '<span class="py-char ' + cls + '">' + ch.display + '</span>';
         });
-        grid.appendChild(card);
+        html += '<span class="' + segClass + '" data-seg="' + si + '">' + charHtml + '</span>';
       });
+      pinyinEl.innerHTML = html;
+
+      updateStatus();
     }
 
-    function startLevel(levelIdx) {
-      state.currentLevelIdx = levelIdx;
-      state.mode = "level";
-      state.levelWords = LEVELS[levelIdx].words.slice();
-      state.wordIndex = 0;
-      resetPractice();
-      nextWord();
-      document.getElementById("training").scrollIntoView({ behavior: "smooth" });
+    function getTargetLen() {
+      if (!state.segments || state.segments.length === 0) return 0;
+      let total = 0;
+      state.segments.forEach(function(s) { total += s.rawPart.length; });
+      return total;
     }
 
-    function resetPractice() {
-      stopTimer();
-      state.isActive = false;
-      state.inputBuffer = "";
-      state.currentWord = null;
-      state.currentTarget = "";
-      state.segments = [];
-      state.correctChars = 0;
-      state.wrongChars = 0;
-      state.completedWords = 0;
-      state.elapsedTime = 0;
-      state.speedTestRemaining = state.speedTestTime;
-      updateStats();
-      document.getElementById("timeTop").textContent = "00:00";
-      document.getElementById("timeVal").textContent = "00:00";
-      document.getElementById("cpmTop").textContent = "0";
-      document.getElementById("cpmVal").textContent = "0";
-      document.getElementById("accVal").textContent = "—";
-      document.getElementById("progressVal").textContent = "0 / 0";
-      document.getElementById("progressFill").style.width = "0%";
-      const hanzi = document.getElementById("wordHanzi");
-      const pinyin = document.getElementById("wordPinyin");
-      const meaning = document.getElementById("wordMeaning");
-      const statusText = document.querySelector(".status-text");
-      const statusInd = document.getElementById("statusInd");
-      statusText.textContent = "READY";
-      statusInd.classList.remove("active");
-      pinyin.innerHTML = "";
-      if (state.mode === "free") {
-        hanzi.textContent = "按 下 任 意 键 开 始";
-        meaning.innerHTML = '<span class="mean-label">释义</span><span class="mean-val">准备就绪，等待输入</span>';
-      } else if (state.mode === "speed") {
-        hanzi.textContent = "60 秒 限 时 挑 战";
-        meaning.innerHTML = '<span class="mean-label">释义</span><span class="mean-val">正确字符数越多越好</span>';
-      } else {
-        hanzi.textContent = "选 择 关 卡 开 始";
-        meaning.innerHTML = '<span class="mean-label">释义</span><span class="mean-val">点击上方关卡卡片进入训练</span>';
-      }
-      const input = document.getElementById("typing-input");
-      input.value = "";
-      input.removeAttribute("disabled");
-      input.focus();
-    }
-
-    function resetCurrent() {
-      resetPractice();
-      if (state.mode === "free" || state.mode === "speed") {
-        nextWord();
-      }
-    }
-
-    function nextWord() {
-      let word;
-      if (state.mode === "free") {
-        const pool = getFreePool();
-        word = pool[Math.floor(Math.random() * pool.length)];
-      } else if (state.mode === "level") {
-        if (state.wordIndex >= state.levelWords.length) {
-          finishLevel();
-          return;
-        }
-        word = state.levelWords[state.wordIndex];
-      } else if (state.mode === "speed") {
-        const pool = getFreePool();
-        word = pool[Math.floor(Math.random() * pool.length)];
-      }
-      state.currentWord = word;
-      state.segments = parsePinyin(word.pinyin);
-      let concatTarget = "";
-      state.segments.forEach(function(s) { concatTarget += s.full; });
-      state.currentTarget = concatTarget;
-      state.inputBuffer = "";
-      state.wordIndex++;
-      displayWord();
-      if (!state.isActive) {
-        startTimer();
-      }
-    }
-
-    function displayWord() {
-      if (!state.currentWord) return;
-      document.getElementById("wordHanzi").textContent = state.currentWord.char;
-      document.getElementById("wordMeaning").innerHTML =
-        '<span class="mean-label">释义</span><span class="mean-val">' + state.currentWord.mean + '</span>';
-      renderPinyinSegments();
-      const input = document.getElementById("typing-input");
-      input.value = "";
-      input.classList.remove("wrong-input");
-      input.focus();
-    }
-
-    function renderPinyinSegments() {
-      const container = document.getElementById("wordPinyin");
-      container.innerHTML = "";
+    function getTargetChar(idx) {
+      if (!state.segments || state.segments.length === 0) return "";
+      let pos = 0;
       for (let i = 0; i < state.segments.length; i++) {
         const seg = state.segments[i];
-        const div = document.createElement("span");
-        div.className = "py-segment pending";
-        div.dataset.segIdx = i;
-        const baseSpan = document.createElement("span");
-        baseSpan.className = "py-base";
-        for (let c = 0; c < seg.base.length; c++) {
-          const ch = document.createElement("span");
-          ch.className = "py-char";
-          ch.textContent = seg.base[c];
-          ch.dataset.pos = seg.startIdx + c;
-          baseSpan.appendChild(ch);
+        if (idx < pos + seg.rawPart.length) {
+          return seg.rawPart[idx - pos];
         }
-        div.appendChild(baseSpan);
-        if (seg.tone) {
-          const caretCh = document.createElement("span");
-          caretCh.className = "py-caret py-char";
-          caretCh.textContent = "^";
-          caretCh.dataset.pos = seg.startIdx + seg.base.length;
-          div.appendChild(caretCh);
-          const toneSpan = document.createElement("span");
-          toneSpan.className = "py-tone";
-          toneSpan.innerHTML = "<sup>" + getSuperscriptTone(seg.tone) + "</sup>";
-          for (let c = 0; c < seg.tone.length; c++) {
-            const ch = document.createElement("span");
-            ch.className = "py-char";
-            ch.textContent = seg.tone[c];
-            ch.dataset.pos = seg.startIdx + seg.base.length + 1 + c;
-            toneSpan.appendChild(ch);
-          }
-          div.appendChild(toneSpan);
-        }
-        if (i > 0) {
-          const separator = document.createElement("span");
-          separator.className = "py-separator";
-          separator.textContent = " ";
-          container.appendChild(separator);
-        }
-        container.appendChild(div);
+        pos += seg.rawPart.length;
       }
-      applyTypingHighlight();
+      return "";
     }
 
-    function applyTypingHighlight() {
-      const buffer = state.inputBuffer;
-      const segEls = document.querySelectorAll(".py-segment");
-      for (let i = 0; i < state.segments.length; i++) {
-        const seg = state.segments[i];
-        const segText = seg.full;
-        let segBuffer = "";
-        if (buffer.length >= seg.endIdx) {
-          segBuffer = buffer.substring(seg.startIdx, seg.endIdx);
-        } else if (buffer.length > seg.startIdx) {
-          segBuffer = buffer.substring(seg.startIdx);
-        }
-        const segEl = segEls[i];
-        if (!segEl) continue;
-        segEl.classList.remove("pending", "current", "correct", "wrong");
-        if (segBuffer.length === 0) {
-          segEl.classList.add("pending");
-        } else if (segBuffer.length >= segText.length) {
-          if (segBuffer.substring(0, segText.length) === segText) {
-            segEl.classList.add("correct");
-          } else {
-            segEl.classList.add("wrong");
-          }
-        } else {
-          const match = segText.substring(0, segBuffer.length) === segBuffer;
-          if (match) {
-            segEl.classList.add("current");
-          } else {
-            segEl.classList.add("wrong");
-          }
-        }
-        const charEls = segEl.querySelectorAll(".py-char");
-        charEls.forEach(function(el) {
-          el.classList.remove("char-correct", "char-current", "char-wrong");
-          const pos = parseInt(el.dataset.pos);
-          if (pos < buffer.length) {
-            const expectedCh = segText.charAt(pos - seg.startIdx);
-            if (buffer[pos] === expectedCh) {
-              el.classList.add("char-correct");
-            } else {
-              el.classList.add("char-wrong");
-            }
-          } else if (pos === buffer.length && segEl.classList.contains("current")) {
-            el.classList.add("char-current");
-          }
-        });
-      }
-    }
+    // ---------- 状态显示 ----------
+    function updateStatus() {
+      const targetLen = getTargetLen();
+      const curLen = state.inputBuffer.length;
 
-    function handleInput(e) {
-      initAudio();
-      if (!state.currentWord) {
-        if ((state.mode === "free" || state.mode === "speed") && e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
-          e.preventDefault();
-          nextWord();
-        }
-        return;
-      }
-      if (e.key === "Backspace") {
-        if (state.inputBuffer.length > 0) {
-          state.inputBuffer = state.inputBuffer.slice(0, -1);
-          state.wrongChars++;
-          document.getElementById("typing-input").value = state.inputBuffer;
-          updateCharacterDisplay();
-          e.preventDefault();
-        }
-        return;
-      }
-      if (e.key === "Enter") return;
-      if (e.key === " ") {
-        e.preventDefault();
-        return;
-      }
-      if (e.ctrlKey || e.metaKey || e.altKey) return;
-
-      const target = state.currentTarget;
-      const pos = state.inputBuffer.length;
-      if (pos >= target.length) return;
-
-      const expected = target.charAt(pos);
-      const key = e.key;
-      let matched = false;
-
-      if (key === "Dead") {
-        if (expected === "^") matched = true;
-        if (!matched) return;
-      } else if (key.length !== 1) {
-        return;
-      } else {
-        matched = (key === expected);
-        if (!matched) {
-          if (expected === "^" && key === "^") matched = true;
-          else if (expected === "ü" && (key === "v" || key === "ü")) matched = true;
-          else if (expected === "Ü" && (key === "V" || key === "Ü")) matched = true;
-        }
-      }
-      if (matched) {
-        state.inputBuffer += expected;
-        state.correctChars++;
-        state.isActive = true;
-        document.getElementById("typing-input").value = state.inputBuffer;
-        updateCharacterDisplay();
-        playTone("correct");
-        spawnBurst();
-        if (state.inputBuffer.length >= target.length) {
-          completeWord();
-        }
-      } else {
-        state.wrongChars++;
-        state.isActive = true;
-        const panel = document.getElementById("practicePanel");
-        panel.classList.remove("shake"); void panel.offsetWidth;
-        panel.classList.add("shake");
-        panel.classList.remove("error-flash"); void panel.offsetWidth;
-        panel.classList.add("error-flash");
-        const input = document.getElementById("typing-input");
-        input.classList.remove("wrong-input"); void input.offsetWidth;
-        input.classList.add("wrong-input");
-        playTone("wrong");
-        updateCharacterDisplay();
-      }
-      e.preventDefault();
-    }
-
-    function updateCharacterDisplay() {
-      applyTypingHighlight();
-      updateStats();
-    }
-
-    function completeWord() {
-      state.completedWords++;
-      playTone("complete");
-      updateStats();
-      if (state.mode === "level" && state.wordIndex >= state.levelWords.length) {
-        finishLevel();
-        return;
-      }
-      if (state.mode === "speed") {
-        nextWord();
-      } else {
-        setTimeout(function() { nextWord(); }, 200);
-      }
-    }
-
-    function spawnBurst() {
-      const container = document.getElementById("burstContainer");
-      const rect = container.getBoundingClientRect();
+      // 更新输入框显示
       const input = document.getElementById("typing-input");
-      const inputRect = input.getBoundingClientRect();
-      const cx = inputRect.left - rect.left + inputRect.width / 2;
-      const cy = inputRect.top - rect.top + inputRect.height / 2;
-      const colors = ["#4ec9b0", "#e8853d", "#4fc3f7"];
-      for (let i = 0; i < 6; i++) {
-        const p = document.createElement("div");
-        p.className = "burst-particle";
-        p.style.background = colors[Math.floor(Math.random() * colors.length)];
-        p.style.left = cx + "px";
-        p.style.top = cy + "px";
-        const angle = (Math.PI * 2 * i) / 6 + Math.random() * 0.5;
-        const vel = 40 + Math.random() * 40;
-        const dx = Math.cos(angle) * vel;
-        const dy = Math.sin(angle) * vel;
-        p.animate([
-          { transform: "translate(0,0) scale(1)", opacity: 1 },
-          { transform: "translate(" + dx + "px," + dy + "px) scale(0)", opacity: 0 }
-        ], { duration: 500, easing: "cubic-bezier(0.22, 1, 0.36, 1)" });
-        container.appendChild(p);
-        setTimeout(function() { p.remove(); }, 520);
+      // 规范化输入（将^转换不可见，实际显示字符按 segment 展示，但 input 显示用户原样输入）
+      // 由于 input 是原生输入控件，我们让其 value 始终 = inputBuffer（含 ^）
+      if (input.value !== state.inputBuffer) {
+        input.value = state.inputBuffer;
       }
+
+      // 时间
+      document.getElementById("timeVal").textContent = fmtTime(state.elapsedMs);
+      document.getElementById("timeTop").textContent = fmtTime(state.elapsedMs);
+
+      // CPM
+      const minutes = state.elapsedMs / 60000;
+      const cpm = minutes > 0 ? Math.round(state.correctChars / minutes) : 0;
+      document.getElementById("cpmVal").textContent = cpm;
+      document.getElementById("cpmTop").textContent = cpm;
+
+      // 正确率
+      const acc = state.totalTyped > 0 ? Math.round((state.correctChars / state.totalTyped) * 100) : 0;
+      document.getElementById("accVal").textContent = state.totalTyped > 0 ? acc + "%" : "—";
+
+      // 进度
+      let progressText = "";
+      let progressPercent = 0;
+      if (state.mode === "level") {
+        const total = state.levelWords.length;
+        progressText = state.completedWords + " / " + total;
+        progressPercent = total > 0 ? (state.completedWords / total) * 100 : 0;
+      } else if (state.mode === "free") {
+        progressText = "已完成 " + state.completedWords;
+        progressPercent = Math.min(100, state.completedWords * 2);
+      } else if (state.mode === "speed") {
+        progressText = "剩余 " + state.speedTestRemaining + "s";
+        progressPercent = state.speedTestTotal > 0 ? (state.speedTestRemaining / state.speedTestTotal) * 100 : 0;
+      }
+      document.getElementById("progressVal").textContent = progressText;
+      document.getElementById("progressFill").style.width = progressPercent + "%";
     }
 
+    // ---------- 训练控制 ----------
     function startTimer() {
       if (state.timerId) return;
       state.startTime = Date.now();
-      state.isActive = true;
-      const statusText = document.querySelector(".status-text");
-      const statusInd = document.getElementById("statusInd");
-      statusText.textContent = "ACTIVE";
-      statusInd.classList.add("active");
       state.timerId = setInterval(function() {
-        state.elapsedTime = Math.floor((Date.now() - state.startTime) / 1000);
+        state.elapsedMs = Date.now() - state.startTime;
         if (state.mode === "speed") {
-          state.speedTestRemaining = Math.max(0, state.speedTestTime - state.elapsedTime);
+          state.speedTestRemaining = Math.max(0, state.speedTestTotal - Math.floor(state.elapsedMs / 1000));
           if (state.speedTestRemaining <= 0) {
-            stopTimer();
-            finishSpeedTest();
+            endSpeedTest();
             return;
           }
         }
-        updateStats();
-      }, 200);
+        updateStatus();
+      }, 100);
     }
 
     function stopTimer() {
@@ -2031,288 +2148,526 @@
       }
     }
 
-    function updateStats() {
-      const t = state.elapsedTime;
-      const mm = String(Math.floor(t / 60)).padStart(2, "0");
-      const ss = String(t % 60).padStart(2, "0");
-      document.getElementById("timeTop").textContent = mm + ":" + ss;
-      document.getElementById("timeVal").textContent = mm + ":" + ss;
-
-      let cpm = 0;
-      if (t > 0) {
-        cpm = Math.round((state.correctChars / t) * 60);
-      }
-      document.getElementById("cpmTop").textContent = cpm;
-      document.getElementById("cpmVal").textContent = cpm;
-
-      const totalTyped = state.correctChars + state.wrongChars;
-      if (totalTyped > 0) {
-        const acc = Math.round((state.correctChars / totalTyped) * 100);
-        document.getElementById("accVal").textContent = acc + "%";
-      } else {
-        document.getElementById("accVal").textContent = "—";
-      }
-
-      if (state.mode === "level") {
-        document.getElementById("progressVal").textContent = state.wordIndex + " / " + state.levelWords.length;
-        const pct = Math.round((state.wordIndex / state.levelWords.length) * 100);
-        document.getElementById("progressFill").style.width = pct + "%";
-      } else if (state.mode === "speed") {
-        document.getElementById("progressVal").textContent = state.completedWords + " WORDS";
-        const pct = Math.round((state.speedTestRemaining / state.speedTestTime) * 100);
-        document.getElementById("progressFill").style.width = pct + "%";
-      } else {
-        document.getElementById("progressVal").textContent = state.completedWords + " WORDS";
-        document.getElementById("progressFill").style.width = Math.min(100, state.completedWords * 5) + "%";
-      }
-    }
-
-    function calcGrade(cpm, acc) {
-      if (cpm >= 40 && acc >= 95) return "S";
-      if (cpm >= 30 && acc >= 90) return "A";
-      if (cpm >= 20 && acc >= 80) return "B";
-      return "C";
-    }
-
-    function getComment(grade) {
-      const comments = {
-        S: "天籁之音，瓯音传承人。温州话因你而生生不息。",
-        A: "熟练流畅，已得瓯语精髓。继续精进，可达化境。",
-        B: "渐入佳境，语感初现。多练方能融会贯通。",
-        C: "路漫漫其修远兮。每一次敲击，都是对乡音的致敬。"
-      };
-      return comments[grade] || comments.C;
-    }
-
-    function finishLevel() {
-      stopTimer();
-      state.isActive = false;
-      const t = state.elapsedTime;
-      let cpm = t > 0 ? Math.round((state.correctChars / t) * 60) : 0;
-      const totalTyped = state.correctChars + state.wrongChars;
-      const acc = totalTyped > 0 ? Math.round((state.correctChars / totalTyped) * 100) : 0;
-      const grade = calcGrade(cpm, acc);
-      saveScore(state.currentLevelIdx, { cpm: cpm, acc: acc, grade: grade, time: t });
-      showResult({
-        title: "关卡完成",
-        subtitle: "// LEVEL COMPLETE",
-        time: t, cpm: cpm, acc: acc,
-        words: state.completedWords,
-        grade: grade,
-        comment: getComment(grade)
+    function setMode(mode) {
+      state.mode = mode;
+      // 更新标签
+      document.querySelectorAll(".mode-tab").forEach(function(btn) {
+        btn.classList.toggle("active", btn.dataset.mode === mode);
       });
+      // 更新关卡网格显示
+      const grid = document.getElementById("levelGrid");
+      if (mode === "level") {
+        grid.style.display = "grid";
+        renderLevelGrid();
+      } else {
+        grid.style.display = "none";
+      }
+      const nameMap = { free: "FREE MODE", level: "LEVEL MODE", speed: "SPEED MODE" };
+      document.getElementById("currentModeName").textContent = nameMap[mode];
+      // 重置训练
+      resetTraining(false);
+      if (mode === "free") {
+        pickFreeWord();
+      } else if (mode === "speed") {
+        pickFreeWord();
+        // 速度测试：立即启动倒计时
+        state.isActive = true;
+        state.speedTestRemaining = state.speedTestTotal;
+        document.getElementById("statusInd").classList.add("active");
+        document.getElementById("statusInd").querySelector(".status-text").textContent = "ACTIVE";
+        startTimer();
+      } else if (mode === "level") {
+        showLevelIntro();
+      }
+      focusInput();
+    }
+
+    function endSpeedTest() {
+      stopTimer();
+      const acc = state.totalTyped > 0 ? state.correctChars / state.totalTyped : 0;
+      const minutes = state.elapsedMs / 60000;
+      const cpm = minutes > 0 ? Math.round(state.correctChars / minutes) : 0;
+      const grade = getGrade(cpm, acc);
+      showResultModal(cpm, acc, state.completedWords, state.elapsedMs, grade);
+      // 之后重置
+      state.isActive = false;
+      state.currentTargetRaw = "";
+      state.currentWord = null;
+      state.inputBuffer = "";
+      document.getElementById("typing-input").value = "";
+      showStartHint();
+    }
+
+    function showLevelIntro() {
+      document.getElementById("wordHanzi").textContent = "请选择关卡";
+      document.getElementById("wordPinyin").innerHTML = "";
+      document.getElementById("wordMeaning").innerHTML = '<span class="mean-label">提示</span><span class="mean-val">点击上方关卡卡片开始挑战</span>';
+      document.getElementById("wordAudioBtn").style.display = "none";
+      state.currentTargetRaw = "";
+      state.inputBuffer = "";
+    }
+
+    function showStartHint() {
+      document.getElementById("wordHanzi").textContent = "按 下 任 意 键 开 始";
+      document.getElementById("wordPinyin").innerHTML = "";
+      document.getElementById("wordMeaning").innerHTML = '<span class="mean-label">释义</span><span class="mean-val">准备就绪，等待输入</span>';
+      document.getElementById("wordAudioBtn").style.display = "none";
+    }
+
+    function pickFreeWord() {
+      const idx = Math.floor(Math.random() * FREE_POOL.length);
+      state.currentWord = FREE_POOL[idx];
+      state.currentTargetRaw = FREE_POOL[idx].pinyin;
+      state.inputBuffer = "";
+      state.currentWordErrors = 0;
+      state.segments = [];
+      renderWord();
+    }
+
+    function pickLevelWord() {
+      if (state.wordIndex >= state.levelWords.length) {
+        // 关卡完成
+        onLevelComplete();
+        return;
+      }
+      state.currentWord = state.levelWords[state.wordIndex];
+      state.currentTargetRaw = state.levelWords[state.wordIndex].pinyin;
+      state.inputBuffer = "";
+      state.currentWordErrors = 0;
+      state.segments = [];
+      renderWord();
+    }
+
+    function resetTraining(showHint) {
+      stopTimer();
+      state.startTime = null;
+      state.elapsedMs = 0;
+      state.correctChars = 0;
+      state.wrongChars = 0;
+      state.completedWords = 0;
+      state.totalTyped = 0;
+      state.inputBuffer = "";
+      state.segments = [];
+      state.isActive = false;
+      state.deadKeyPending = false;
+      state.speedTestRemaining = state.speedTestTotal;
+      state.wordIndex = 0;
+      state.levelWords = [];
+      document.getElementById("statusInd").classList.remove("active");
+      document.getElementById("statusInd").querySelector(".status-text").textContent = "READY";
+      if (showHint !== false) showStartHint();
+      updateStatus();
+    }
+
+    function resetCurrent() {
+      state.inputBuffer = "";
+      state.deadKeyPending = false;
+      if (state.currentTargetRaw) renderWord();
+      else updateStatus();
+      focusInput();
+    }
+
+    // ---------- 关卡渲染与解锁 ----------
+    function renderLevelGrid() {
+      const grid = document.getElementById("levelGrid");
+      const scores = loadScores();
+      const unlocked = getUnlockedLevel();
+      let html = "";
+      LEVELS.forEach(function(lv, i) {
+        const score = scores["level_" + i];
+        const grade = score ? score.grade : null;
+        const locked = i > unlocked;
+        const stats = score
+          ? "最佳 " + score.cpm + " CPM · " + Math.round(score.acc * 100) + "%"
+          : "未挑战";
+        html +=
+          '<div class="level-card' + (locked ? ' locked' : '') + '" data-level="' + i + '">' +
+          '  <div class="level-top">' +
+          '    <div class="level-number">LV.0' + (i + 1) + '</div>' +
+          '    <div class="level-grade' + (grade ? ' has-grade grade-' + grade : '') + '">' + (grade || '—') + '</div>' +
+          '  </div>' +
+          '  <div class="level-title">' + lv.name + '</div>' +
+          '  <div class="level-desc">' + lv.desc + '</div>' +
+          '  <div class="level-stats"><span>' + stats + '</span></div>' +
+          (locked ? '' : '<button class="card-audio-btn" data-level="' + i + '" title="试听本关词汇"><span>🔊</span></button>') +
+          '</div>';
+      });
+      grid.innerHTML = html;
+      grid.querySelectorAll(".level-card").forEach(function(card) {
+        card.addEventListener("click", function(e) {
+          // 点击音频按钮不触发卡片跳转
+          if (e.target.closest(".card-audio-btn")) return;
+          if (card.classList.contains("locked")) return;
+          const lvIdx = parseInt(card.dataset.level);
+          enterLevel(lvIdx);
+        });
+      });
+      grid.querySelectorAll(".card-audio-btn").forEach(function(btn) {
+        btn.addEventListener("click", function(e) {
+          e.stopPropagation();
+          const lvIdx = parseInt(btn.dataset.level);
+          playLevelSample(lvIdx, btn);
+        });
+      });
+    }
+
+    function getUnlockedLevel() {
+      const scores = loadScores();
+      let unlocked = 0;
+      for (let i = 0; i < LEVELS.length; i++) {
+        if (scores["level_" + i] && scores["level_" + i].completed) {
+          unlocked = Math.max(unlocked, i + 1);
+        }
+      }
+      return Math.min(unlocked, LEVELS.length - 1);
+    }
+
+    function enterLevel(lvIdx) {
+      stopTimer();
+      state.currentLevelIdx = lvIdx;
+      state.levelWords = LEVELS[lvIdx].words.slice();
+      state.wordIndex = 0;
+      state.inputBuffer = "";
+      state.correctChars = 0;
+      state.wrongChars = 0;
+      state.totalTyped = 0;
+      state.completedWords = 0;
+      state.elapsedMs = 0;
+      state.isActive = false;
+      document.getElementById("statusInd").classList.add("active");
+      document.getElementById("statusInd").querySelector(".status-text").textContent = "LEVEL " + (lvIdx + 1);
+      pickLevelWord();
+      focusInput();
+    }
+
+    function onLevelComplete() {
+      stopTimer();
+      const acc = state.totalTyped > 0 ? state.correctChars / state.totalTyped : 0;
+      const minutes = state.elapsedMs / 60000;
+      const cpm = minutes > 0 ? Math.round(state.correctChars / minutes) : 0;
+      const grade = getGrade(cpm, acc);
+      const data = { cpm: cpm, acc: acc, grade: grade, completed: true, duration: state.elapsedMs };
+      saveScore(state.currentLevelIdx, data);
+      showResultModal(cpm, acc, state.completedWords, state.elapsedMs, grade);
       renderLevelGrid();
     }
 
-    function finishSpeedTest() {
-      stopTimer();
-      state.isActive = false;
-      const t = state.speedTestTime;
-      let cpm = t > 0 ? Math.round((state.correctChars / t) * 60) : 0;
-      const totalTyped = state.correctChars + state.wrongChars;
-      const acc = totalTyped > 0 ? Math.round((state.correctChars / totalTyped) * 100) : 0;
-      const grade = calcGrade(cpm, acc);
-      showResult({
-        title: "速度测试结束",
-        subtitle: "// SPEED TEST RESULT",
-        time: t, cpm: cpm, acc: acc,
-        words: state.completedWords,
-        grade: grade,
-        comment: getComment(grade)
-      });
+    // ---------- 输入处理 ----------
+    function handleKeydown(e) {
+      if (state.isComposing) return;
+      if (!state.currentTargetRaw) return;
+
+      // 首次按键启动计时
+      if (!state.isActive) {
+        state.isActive = true;
+        document.getElementById("statusInd").classList.add("active");
+        document.getElementById("statusInd").querySelector(".status-text").textContent = "ACTIVE";
+        startTimer();
+      }
+
+      const key = e.key;
+      const targetLen = getTargetLen();
+      const panel = document.getElementById("practicePanel");
+      const input = document.getElementById("typing-input");
+
+      // Backspace
+      if (key === "Backspace") {
+        if (state.inputBuffer.length > 0) {
+          state.inputBuffer = state.inputBuffer.slice(0, -1);
+          state.deadKeyPending = false;
+          input.value = state.inputBuffer;
+          renderWord();
+          e.preventDefault();
+        }
+        return;
+      }
+
+      // 输入完成则忽略
+      if (state.inputBuffer.length >= targetLen) {
+        return;
+      }
+
+      // 处理 Dead 键 (例如 ^ 在某些键盘上)
+      if (key === "Dead") {
+        const expected = getTargetChar(state.inputBuffer.length);
+        if (expected === "^") {
+          // Dead key 触发并期望 ^：等待下一个字符
+          state.deadKeyPending = true;
+          e.preventDefault();
+          playTone("correct"); // 视觉上仍算正确进入 dead 状态
+          // 轻微视觉反馈
+          state.inputBuffer += "^";
+          input.value = state.inputBuffer;
+          renderWord();
+        } else {
+          playTone("wrong");
+          flashError();
+          state.wrongChars++;
+        }
+        return;
+      }
+
+      // 忽略非单字符按键
+      if (key.length !== 1) return;
+
+      const expected = getTargetChar(state.inputBuffer.length);
+      const typed = key;
+
+      // 比较
+      if (typed === expected) {
+        // 正确
+        state.inputBuffer += typed;
+        state.correctChars++;
+        state.totalTyped++;
+        playTone("correct");
+        burstParticles();
+        input.value = state.inputBuffer;
+        renderWord();
+
+        // 完成？
+        if (state.inputBuffer.length >= targetLen) {
+          onWordComplete();
+        }
+      } else {
+        // 错误
+        state.totalTyped++;
+        state.wrongChars++;
+        state.currentWordErrors++;
+        playTone("wrong");
+        flashError();
+        // 不追加到缓冲区
+        renderWord();
+      }
+      e.preventDefault();
     }
 
-    function finishFreeMode() {
-      stopTimer();
-      state.isActive = false;
-      const t = state.elapsedTime;
-      let cpm = t > 0 ? Math.round((state.correctChars / t) * 60) : 0;
-      const totalTyped = state.correctChars + state.wrongChars;
-      const acc = totalTyped > 0 ? Math.round((state.correctChars / totalTyped) * 100) : 0;
-      const grade = calcGrade(cpm, acc);
-      showResult({
-        title: "练习结束",
-        subtitle: "// TRAINING REPORT",
-        time: t, cpm: cpm, acc: acc,
-        words: state.completedWords,
-        grade: grade,
-        comment: getComment(grade)
-      });
+    function flashError() {
+      const panel = document.getElementById("practicePanel");
+      panel.classList.remove("shake", "error-flash");
+      void panel.offsetWidth;
+      panel.classList.add("shake", "error-flash");
+      const input = document.getElementById("typing-input");
+      input.classList.remove("wrong-input");
+      void input.offsetWidth;
+      input.classList.add("wrong-input");
     }
 
-    let lastResult = null;
+    function onWordComplete() {
+      state.completedWords++;
+      playTone("complete");
 
-    function showResult(data) {
-      lastResult = data;
-      document.getElementById("modalTitle").textContent = data.title;
-      document.getElementById("modalSubtitle").textContent = data.subtitle;
-      const mm = String(Math.floor(data.time / 60)).padStart(2, "0");
-      const ss = String(data.time % 60).padStart(2, "0");
-      document.getElementById("modalTime").textContent = mm + ":" + ss;
-      document.getElementById("modalCpm").textContent = data.cpm;
-      document.getElementById("modalAcc").textContent = data.acc + "%";
-      document.getElementById("modalWords").textContent = data.words;
+      if (state.mode === "level") {
+        state.wordIndex++;
+        // 延迟一下再下一个词
+        setTimeout(function() {
+          pickLevelWord();
+        }, 400);
+      } else if (state.mode === "free") {
+        setTimeout(function() {
+          pickFreeWord();
+        }, 400);
+      } else if (state.mode === "speed") {
+        setTimeout(function() {
+          pickFreeWord();
+        }, 300);
+      }
+    }
 
-      const letter = document.getElementById("gradeLetter");
+    // ---------- 粒子迸发（正确反馈） ----------
+    function burstParticles() {
+      const c = document.getElementById("burstContainer");
+      const rect = document.getElementById("typing-input").getBoundingClientRect();
+      const panelRect = c.getBoundingClientRect();
+      const originX = rect.left + rect.width / 2 - panelRect.left;
+      const originY = rect.top - panelRect.top + rect.height / 2;
+
+      const colors = ["#e8853d", "#4fc3f7", "#f0c040", "#4ec9b0"];
+      for (let i = 0; i < 8; i++) {
+        const p = document.createElement("div");
+        p.className = "burst-particle";
+        const angle = Math.random() * Math.PI * 2;
+        const v = 40 + Math.random() * 60;
+        const dx = Math.cos(angle) * v;
+        const dy = Math.sin(angle) * v;
+        p.style.left = originX + "px";
+        p.style.top = originY + "px";
+        p.style.background = colors[Math.floor(Math.random() * colors.length)];
+        c.appendChild(p);
+        p.animate([
+          { transform: "translate(0,0)", opacity: 1 },
+          { transform: "translate(" + dx + "px," + dy + "px)", opacity: 0 }
+        ], { duration: 600 + Math.random() * 300, easing: "cubic-bezier(0.22,1,0.36,1)" });
+        setTimeout(function() { p.remove(); }, 900);
+      }
+    }
+
+    // ---------- 结果弹窗 ----------
+    function showResultModal(cpm, acc, words, durationMs, grade) {
+      const modal = document.getElementById("modalOverlay");
+      document.getElementById("modalTime").textContent = fmtTime(durationMs);
+      document.getElementById("modalCpm").textContent = cpm;
+      document.getElementById("modalAcc").textContent = Math.round(acc * 100) + "%";
+      document.getElementById("modalWords").textContent = words;
+      document.getElementById("gradeLetter").textContent = grade;
+      document.getElementById("gradeLabel").textContent = gradeLabel(grade);
+
       const ring = document.getElementById("gradeRing");
-      const center = document.getElementById("gradeCenter");
-      letter.textContent = data.grade;
-      letter.className = "grade-letter";
-      center.className = "grade-center grade-" + data.grade;
-      ring.className = "grade-ring-fg grade-" + data.grade;
-      ring.style.strokeDashoffset = "398";
-      setTimeout(function() {
-        const circumference = 2 * Math.PI * 63;
-        ring.setAttribute("stroke-dasharray", circumference);
-        const pct = data.acc / 100;
-        ring.style.strokeDashoffset = circumference * (1 - pct);
-      }, 100);
+      ring.className.baseVal = "grade-ring-fg grade-" + grade;
+      const circumference = 398; // 2 * PI * 63 ≈ 395.84
+      const offset = circumference * (1 - acc);
+      ring.style.strokeDashoffset = offset;
 
-      document.getElementById("modalComment").innerHTML =
-        '<span class="quote-mark">"</span>' + data.comment;
+      const gc = document.getElementById("gradeCenter");
+      gc.className.baseVal = "grade-center grade-" + grade;
 
-      document.getElementById("modalOverlay").classList.add("show");
+      // 评语
+      let comment = "";
+      if (grade === "S") comment = '"瓯音大师！你的拼写速度与准确度令人惊叹。方言守护从你开始。"';
+      else if (grade === "A") comment = '"优秀表现！继续保持这种节奏，你正在把瓯音刻进指尖。"';
+      else if (grade === "B") comment = '"不错的进展！再多一些练习，你就能把每个音节打得更稳。"';
+      else comment = '"慢慢来，每一个字符都是在与时间赛跑。瓯音值得耐心守护。"';
+      document.getElementById("modalComment").innerHTML = '<span class="quote-mark">"</span>' + comment;
+
+      modal.classList.add("show");
     }
 
     function closeModal() {
       document.getElementById("modalOverlay").classList.remove("show");
       if (state.mode === "level") {
-        if (state.currentLevelIdx < LEVELS.length - 1 && lastResult && lastResult.grade !== "C") {
-          setTimeout(function() {
-            if (confirm("是否继续下一关？")) {
-              startLevel(state.currentLevelIdx + 1);
-            }
-          }, 200);
-        }
+        // 允许选择其他关卡
+        renderLevelGrid();
+        showLevelIntro();
       }
+      focusInput();
     }
 
     function shareResult() {
-      if (!lastResult) return;
-      const text =
-        "【瓯键 OUJIAN 成绩报告】\n" +
-        "等级: " + lastResult.grade + " 级\n" +
-        "用时: " + Math.floor(lastResult.time / 60) + "分" + (lastResult.time % 60) + "秒\n" +
-        "CPM: " + lastResult.cpm + "\n" +
-        "正确率: " + lastResult.acc + "%\n" +
-        "完成词数: " + lastResult.words + "\n" +
-        "评语: " + lastResult.comment + "\n" +
-        "—— 温州话，八声入韵，瓯音不灭。";
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(function() {
-          alert("成绩已复制到剪贴板！");
-        }).catch(function() {
-          prompt("复制以下内容分享：", text);
-        });
+      const cpm = parseInt(document.getElementById("modalCpm").textContent);
+      const acc = document.getElementById("modalAcc").textContent;
+      const letter = document.getElementById("gradeLetter").textContent;
+      const txt = "我在「瓯键 OUJIAN」温州话打字系统中获得 " + letter + " 评级，CPM " + cpm + "，正确率 " + acc + "！";
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(txt).then(function() {
+          alert("成绩已复制到剪贴板！\n\n" + txt);
+        }, function() { alert(txt); });
       } else {
-        prompt("复制以下内容分享：", text);
+        alert(txt);
       }
-    }
-
-    function toggleSound() {
-      state.soundEnabled = !state.soundEnabled;
-      const btn = document.getElementById("soundBtn");
-      btn.textContent = "音效: " + (state.soundEnabled ? "开" : "关");
     }
 
     function showAllScores() {
       const scores = loadScores();
-      let msg = "最佳成绩汇总:\n\n";
-      LEVELS.forEach(function(lv, idx) {
-        const s = scores["level_" + idx];
+      if (!scores || Object.keys(scores).length === 0) {
+        alert("暂无成绩记录。进入关卡挑战开始训练吧！");
+        return;
+      }
+      let msg = "最佳成绩记录：\n\n";
+      LEVELS.forEach(function(lv, i) {
+        const s = scores["level_" + i];
         if (s) {
-          msg += "关卡" + (idx + 1) + " " + lv.name + ": " + s.grade + "级 | CPM:" + s.cpm + " | ACC:" + s.acc + "%\n";
+          msg += "LV.0" + (i + 1) + " " + lv.name + " — " + s.grade + "级 · " + s.cpm + " CPM · " + Math.round(s.acc * 100) + "%\n";
         } else {
-          msg += "关卡" + (idx + 1) + " " + lv.name + ": 暂无成绩\n";
+          msg += "LV.0" + (i + 1) + " " + lv.name + " — 未挑战\n";
         }
       });
       alert(msg);
     }
 
-    function populateReference() {
-      const smGrid = document.getElementById("shengmuGrid");
-      SHENGMU.forEach(function(sm) {
-        const div = document.createElement("div");
-        div.className = "ref-shengmu-item";
-        div.innerHTML = '<span class="sm-initial">' + sm.i + '</span><span class="sm-char">' + sm.c + '</span>';
-        smGrid.appendChild(div);
-      });
-      const ymGrid = document.getElementById("yunmuGrid");
-      YUNMU.forEach(function(ym) {
-        const div = document.createElement("div");
-        div.className = "ref-yunmu-item";
-        div.innerHTML = '<span class="sm-initial">' + ym.i + '</span><span class="sm-char">' + ym.c + '</span>';
-        ymGrid.appendChild(div);
-      });
+    function toggleSound() {
+      state.soundEnabled = !state.soundEnabled;
+      document.getElementById("soundBtn").textContent = "音效: " + (state.soundEnabled ? "开" : "关");
+      if (state.soundEnabled) initAudio();
     }
 
+    // ---------- 事件绑定 ----------
     function bindEvents() {
-      document.querySelectorAll(".mode-tab").forEach(function(tab) {
-        tab.addEventListener("click", function() {
-          setMode(tab.dataset.mode);
+      // 模式切换
+      document.querySelectorAll(".mode-tab").forEach(function(btn) {
+        btn.addEventListener("click", function() {
+          setMode(btn.dataset.mode);
         });
       });
 
-      document.getElementById("typing-input").addEventListener("keydown", handleInput);
+      // 参考面板展开
+      const refHeader = document.getElementById("refHeader");
+      const refContent = document.getElementById("refContent");
+      refHeader.addEventListener("click", function() {
+        refContent.classList.toggle("open");
+        refHeader.classList.toggle("open");
+      });
 
-      document.getElementById("typing-input").addEventListener("input", function(e) {
-        const input = document.getElementById("typing-input");
+      // 输入事件
+      const input = document.getElementById("typing-input");
+      input.addEventListener("keydown", handleKeydown);
+      input.addEventListener("compositionstart", function() { state.isComposing = true; });
+      input.addEventListener("compositionend", function() { state.isComposing = false; });
+      input.addEventListener("input", function(e) {
+        // 防止粘贴/拖放等修改
         if (input.value !== state.inputBuffer) {
           input.value = state.inputBuffer;
         }
       });
 
-      document.getElementById("refHeader").addEventListener("click", function() {
-        document.getElementById("refContent").classList.toggle("open");
-        document.getElementById("refHeader").classList.toggle("open");
+      // 点击面板聚焦输入
+      document.getElementById("practicePanel").addEventListener("click", function(e) {
+        if (e.target.id !== "typing-input") focusInput();
       });
 
+      // Hero CTA
       const cta = document.getElementById("heroCta");
-      if (cta) {
-        cta.addEventListener("click", function(e) {
-          e.preventDefault();
-          document.getElementById("training").scrollIntoView({ behavior: "smooth" });
-          setTimeout(function() {
-            document.getElementById("typing-input").focus();
-            resetPractice();
-            nextWord();
-          }, 500);
-        });
+      if (cta) cta.addEventListener("click", function(e) {
+        // 滚动后自动聚焦输入
+        setTimeout(function() { focusInput(); }, 1200);
+      });
+    }
+
+    function focusInput() {
+      const input = document.getElementById("typing-input");
+      if (input) {
+        input.focus();
+        // 光标移到末尾
+        try {
+          const len = input.value.length;
+          input.setSelectionRange(len, len);
+        } catch (e) {}
       }
-
-      const overlay = document.getElementById("modalOverlay");
-      overlay.addEventListener("click", function(e) {
-        if (e.target === overlay) closeModal();
-      });
-
-      document.addEventListener("keydown", function(e) {
-        if (e.key === "Escape" && document.getElementById("modalOverlay").classList.contains("show")) {
-          closeModal();
-        }
-        if (e.key === "Tab") {
-          e.preventDefault();
-          document.getElementById("typing-input").focus();
-        }
-      });
-
-      document.getElementById("practicePanel").addEventListener("click", function() {
-        document.getElementById("typing-input").focus();
-      });
     }
 
-    function init() {
-      populateReference();
-      renderLevelGrid();
+    // ---------- 渲染辅助网格数据 ----------
+    function populateReferenceGrids() {
+      const sm = document.getElementById("shengmuGrid");
+      sm.innerHTML = SHENGMU.map(function(s) {
+        return '<div class="ref-shengmu-item"><span class="sm-initial">' + s.i + '</span><span class="sm-char">' + s.c + '</span></div>';
+      }).join("");
+
+      const ym = document.getElementById("yunmuGrid");
+      ym.innerHTML = YUNMU.map(function(y) {
+        return '<div class="ref-yunmu-item"><span class="sm-initial">' + y.i + '</span><span class="sm-char">' + y.c + '</span></div>';
+      }).join("");
+    }
+
+    // ---------- 启动 ----------
+    window.addEventListener("DOMContentLoaded", function() {
+      initParticles();
+      initAudio();
       bindEvents();
-      resetPractice();
-      setTimeout(initParticles, 100);
-    }
+      populateReferenceGrids();
+      // 初始化自由练习词条（但不启动计时）
+      pickFreeWord();
+      state.isActive = false;
+      stopTimer();
+      state.elapsedMs = 0;
+      updateStatus();
+      renderLevelGrid();
+      showLevelIntro();
+    });
 
-    if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", init);
-    } else {
-      init();
-    }
+    // 暴露给 onclick 使用
+    window.resetCurrent = resetCurrent;
+    window.toggleSound = toggleSound;
+    window.showAllScores = showAllScores;
+    window.closeModal = closeModal;
+    window.shareResult = shareResult;
     </script>
   </body>
 </html>
