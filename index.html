@@ -63,6 +63,56 @@
 
       .app-shell { position: relative; z-index: 1; }
 
+      /* ============ 视图模块系统 ============ */
+      .view-module {
+        display: none;
+        opacity: 0;
+        min-height: 100vh;
+        padding: 120px 24px 80px;
+        position: relative;
+      }
+      .view-module.active {
+        display: block;
+        opacity: 1;
+      }
+
+      /* View Transitions API 动画 */
+      ::view-transition-old(root) {
+        animation: vt-out 240ms cubic-bezier(0.4, 0, 0.2, 1) both;
+      }
+      ::view-transition-new(root) {
+        animation: vt-in 280ms cubic-bezier(0.4, 0, 0.2, 1) both;
+      }
+      @keyframes vt-out {
+        to { opacity: 0; transform: scale(0.98) translateY(-8px); }
+      }
+      @keyframes vt-in {
+        from { opacity: 0; transform: scale(1.02) translateY(8px); }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        ::view-transition-old(root),
+        ::view-transition-new(root) { animation-duration: 1ms; }
+      }
+
+      /* 视图内部元素级联入场 */
+      .view-module.active .stagger-in {
+        animation: stagger-in 400ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+      }
+      .view-module.active .stagger-in:nth-child(1) { animation-delay: 60ms; }
+      .view-module.active .stagger-in:nth-child(2) { animation-delay: 120ms; }
+      .view-module.active .stagger-in:nth-child(3) { animation-delay: 180ms; }
+      .view-module.active .stagger-in:nth-child(4) { animation-delay: 240ms; }
+      .view-module.active .stagger-in:nth-child(5) { animation-delay: 300ms; }
+      .view-module.active .stagger-in:nth-child(6) { animation-delay: 360ms; }
+      .view-module.active .stagger-in:nth-child(7) { animation-delay: 420ms; }
+      .view-module.active .stagger-in:nth-child(8) { animation-delay: 480ms; }
+      @keyframes stagger-in {
+        from { opacity: 0; transform: translateY(16px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+
+      /* ============ 导航栏 ============ */
       nav {
         position: fixed;
         top: 0; left: 0; right: 0;
@@ -75,11 +125,7 @@
         backdrop-filter: blur(16px);
         -webkit-backdrop-filter: blur(16px);
         border-bottom: 1px solid var(--border);
-        transform: translateY(-100%);
-        animation: slideDown 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.4s forwards;
       }
-
-      @keyframes slideDown { to { transform: translateY(0); } }
 
       .nav-brand {
         display: flex;
@@ -89,6 +135,7 @@
         font-weight: 700;
         letter-spacing: 3px;
         font-size: 16px;
+        cursor: pointer;
       }
 
       .nav-brand .brand-icon {
@@ -105,30 +152,56 @@
       .nav-brand .brand-text { color: var(--text-0); }
       .nav-brand .brand-text span { color: var(--primary); }
 
-      .nav-links {
-        display: flex;
-        gap: 28px;
+      .nav-center {
         font-family: "Oswald", sans-serif;
-        font-size: 13px;
-        letter-spacing: 2px;
+        font-size: 14px;
+        letter-spacing: 3px;
+        color: var(--primary);
       }
 
-      .nav-links a {
+      .nav-actions {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+
+      .nav-back-btn {
+        display: none;
+        background: transparent;
+        border: 1px solid var(--border);
         color: var(--text-2);
-        text-decoration: none;
-        transition: color 0.3s;
-        position: relative;
+        font-family: "Oswald", sans-serif;
+        font-size: 12px;
+        letter-spacing: 2px;
+        padding: 8px 14px;
+        cursor: pointer;
+        transition: all 0.3s;
+        clip-path: var(--clip);
       }
-      .nav-links a:hover { color: var(--primary); }
-      .nav-links a::after {
-        content: "";
-        position: absolute;
-        bottom: -4px; left: 0;
-        width: 0; height: 2px;
-        background: var(--primary);
-        transition: width 0.3s;
+      .nav-back-btn:hover {
+        border-color: var(--primary);
+        color: var(--primary);
       }
-      .nav-links a:hover::after { width: 100%; }
+      .nav-back-btn.show { display: block; }
+
+      .nav-icon-btn {
+        background: transparent;
+        border: 1px solid var(--border);
+        color: var(--text-2);
+        width: 36px;
+        height: 36px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.3s;
+        clip-path: var(--clip);
+        font-size: 14px;
+      }
+      .nav-icon-btn:hover {
+        border-color: var(--primary);
+        color: var(--primary);
+      }
 
       .nav-hud {
         display: flex; align-items: center; gap: 14px;
@@ -147,6 +220,71 @@
 
       @keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.4;} }
 
+      /* ============ 加载页 ============ */
+      #view-loader {
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+        padding: 0;
+        text-align: center;
+        background: var(--bg-0);
+      }
+      #view-loader.active { display: flex; }
+
+      .loader-logo {
+        font-family: "Noto Serif SC", serif;
+        font-weight: 900;
+        font-size: clamp(4rem, 10vw, 8rem);
+        letter-spacing: 0.15em;
+        background: linear-gradient(180deg, #fff 0%, var(--primary) 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        opacity: 0;
+        animation: loaderFadeIn 0.8s ease 0.2s forwards;
+      }
+      @keyframes loaderFadeIn { to { opacity: 1; } }
+
+      .loader-sub {
+        font-family: "Oswald", sans-serif;
+        font-size: clamp(0.7rem, 1.2vw, 0.9rem);
+        letter-spacing: 0.5em;
+        color: var(--text-3);
+        margin-top: 12px;
+        opacity: 0;
+        animation: loaderFadeIn 0.8s ease 0.4s forwards;
+      }
+
+      .loader-progress {
+        width: 240px;
+        height: 2px;
+        background: var(--border);
+        margin-top: 48px;
+        overflow: hidden;
+        clip-path: var(--clip);
+        opacity: 0;
+        animation: loaderFadeIn 0.5s ease 0.6s forwards;
+      }
+      .loader-progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, var(--primary), var(--accent));
+        width: 0%;
+        animation: loaderProgress 1.2s cubic-bezier(0.22, 1, 0.36, 0) 0.6s forwards;
+      }
+      @keyframes loaderProgress { to { width: 100%; } }
+
+      .loader-version {
+        font-family: "Share Tech Mono", monospace;
+        font-size: 10px;
+        color: var(--text-3);
+        letter-spacing: 3px;
+        margin-top: 20px;
+        opacity: 0;
+        animation: loaderFadeIn 0.5s ease 0.8s forwards;
+      }
+
+      /* ============ 首页 ============ */
       .hero {
         min-height: 100vh;
         display: flex;
@@ -178,11 +316,7 @@
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
         background-clip: text;
-        opacity: 0;
-        transform: translateY(40px);
-        animation: fadeInUp 1s cubic-bezier(0.22, 1, 0.36, 1) 0.3s forwards;
       }
-      @keyframes fadeInUp { to { opacity: 1; transform: translateY(0); } }
 
       .hero-subtitle {
         font-family: "Oswald", sans-serif;
@@ -191,22 +325,13 @@
         letter-spacing: 1em;
         color: var(--text-2);
         margin-top: 8px;
-        opacity: 0;
-        animation: letterSpacing 1.2s cubic-bezier(0.22, 1, 0.36, 1) 0.6s forwards;
-      }
-      @keyframes letterSpacing {
-        from { opacity: 0; letter-spacing: 1em; }
-        to { opacity: 1; letter-spacing: 0.35em; }
       }
 
       .hero-divider {
         width: 120px; height: 1px;
         background: linear-gradient(90deg, transparent, var(--primary), transparent);
         margin: 28px auto;
-        transform: scaleX(0);
-        animation: scaleX 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.9s forwards;
       }
-      @keyframes scaleX { to { transform: scaleX(1); } }
 
       .hero-desc {
         max-width: 560px;
@@ -214,16 +339,10 @@
         color: var(--text-1);
         font-size: 15px;
         line-height: 2;
-        opacity: 0;
-        animation: fadeIn 1s ease 1.2s forwards;
       }
-      @keyframes fadeIn { to { opacity: 1; } }
       .hero-desc .quote { color: var(--primary); font-weight: 500; }
 
       .hero-cta {
-        opacity: 0;
-        transform: translateY(20px);
-        animation: fadeInUp 0.8s cubic-bezier(0.22, 1, 0.36, 1) 1.5s forwards;
         position: relative;
         display: inline-block;
       }
@@ -262,8 +381,6 @@
         left: 50%;
         transform: translateX(-50%);
         text-align: center;
-        opacity: 0;
-        animation: fadeIn 1s ease 2s forwards;
       }
       .hero-scroll-indicator .scroll-text {
         font-family: "Share Tech Mono", monospace;
@@ -284,23 +401,9 @@
         50% { transform: scaleY(0.3); opacity: 1; }
       }
 
-      .hud-corner {
-        position: fixed;
-        font-family: "Share Tech Mono", monospace;
-        font-size: 10px;
-        color: var(--text-3);
-        letter-spacing: 2px;
-        z-index: 50;
-        pointer-events: none;
-      }
-      .hud-corner.tl { top: 70px; left: 24px; }
-      .hud-corner.br { bottom: 20px; right: 24px; text-align: right; }
-      .hud-corner .hud-line { display: flex; gap: 8px; align-items: center; margin-bottom: 4px; }
-      .hud-corner .hud-line .label { color: var(--text-3); }
-      .hud-corner .hud-line .val { color: var(--primary); }
-
+      /* ============ 通用：训练中枢 / 区块 ============ */
       .training {
-        padding: 120px 24px 80px;
+        padding: 100px 24px 80px;
         max-width: 1200px;
         margin: 0 auto;
       }
@@ -324,49 +427,96 @@
         margin-left: auto;
       }
 
-      .mode-tabs {
-        display: flex; gap: 0;
-        margin-bottom: 32px;
-        border-bottom: 1px solid var(--border);
-      }
-      .mode-tab {
-        padding: 14px 28px;
-        background: transparent;
-        border: none;
-        color: var(--text-2);
-        font-family: "Oswald", sans-serif;
-        font-size: 13px;
-        letter-spacing: 3px;
-        cursor: pointer;
-        position: relative;
-        transition: color 0.3s;
-        display: flex; align-items: center; gap: 8px;
-      }
-      .mode-tab .tab-num { font-family: "Share Tech Mono", monospace; color: var(--primary); font-size: 11px; }
-      .mode-tab:hover { color: var(--text-0); }
-      .mode-tab.active { color: var(--primary); }
-      .mode-tab.active::after {
-        content: "";
-        position: absolute; bottom: -1px; left: 0; right: 0;
-        height: 2px;
-        background: var(--primary);
-      }
-      .mode-tab .status-dot {
-        width: 6px; height: 6px;
-        border-radius: 50%;
-        background: var(--text-3);
-        transition: all 0.3s;
-      }
-      .mode-tab.active .status-dot {
-        background: var(--primary);
-        box-shadow: 0 0 8px var(--primary);
+      /* ============ 模式选择视图 ============ */
+      .mode-cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 24px;
+        margin-bottom: 40px;
       }
 
+      .mode-card {
+        background: var(--bg-1);
+        border: 1px solid var(--border);
+        clip-path: var(--clip);
+        padding: 36px 28px;
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        position: relative;
+        overflow: hidden;
+      }
+      .mode-card::before {
+        content: "";
+        position: absolute;
+        top: 0; left: -100%;
+        width: 100%; height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(232,133,61,0.1), transparent);
+        transition: left 0.6s;
+      }
+      .mode-card:hover {
+        border-color: var(--primary);
+        clip-path: var(--clip-hover);
+        transform: translateY(-4px);
+        box-shadow: 0 12px 36px rgba(232,133,61,0.15);
+      }
+      .mode-card:hover::before { left: 100%; }
+
+      .mode-card-num {
+        font-family: "Share Tech Mono", monospace;
+        font-size: 11px;
+        color: var(--primary);
+        letter-spacing: 2px;
+        margin-bottom: 16px;
+      }
+      .mode-card-title {
+        font-family: "Noto Serif SC", serif;
+        font-weight: 700;
+        font-size: 24px;
+        color: var(--text-0);
+        margin-bottom: 8px;
+        letter-spacing: 0.05em;
+      }
+      .mode-card-desc {
+        font-family: "Oswald", sans-serif;
+        font-size: 11px;
+        letter-spacing: 3px;
+        color: var(--text-3);
+        margin-bottom: 20px;
+      }
+      .mode-card-features {
+        list-style: none;
+        padding: 0;
+        margin-bottom: 24px;
+      }
+      .mode-card-features li {
+        font-size: 13px;
+        color: var(--text-2);
+        padding: 4px 0;
+        padding-left: 20px;
+        position: relative;
+      }
+      .mode-card-features li::before {
+        content: "▸";
+        position: absolute;
+        left: 0;
+        color: var(--primary);
+      }
+      .mode-card-action {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-family: "Oswald", sans-serif;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 3px;
+        color: var(--primary);
+      }
+
+      /* ============ 关卡选择 ============ */
       .level-grid {
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
         gap: 20px;
-        margin-bottom: 32px;
       }
 
       .level-card {
@@ -430,7 +580,6 @@
         padding-top: 14px;
         border-top: 1px solid var(--border);
       }
-      .level-stats .stat-val { color: var(--text-1); }
 
       .level-card.locked { opacity: 0.4; cursor: not-allowed; }
       .level-card.locked:hover { transform: none; border-color: var(--border); box-shadow: none; clip-path: var(--clip); }
@@ -439,6 +588,36 @@
         position: absolute; top: 20px; right: 20px; font-size: 14px;
       }
 
+      .level-card .card-audio-btn {
+        position: absolute;
+        bottom: 12px;
+        right: 14px;
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        border: 1px solid var(--border);
+        background: var(--bg-2);
+        color: var(--text-3);
+        font-size: 14px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s;
+        z-index: 2;
+      }
+      .level-card .card-audio-btn:hover {
+        background: var(--primary);
+        color: #0a0c10;
+        border-color: var(--primary);
+      }
+      .level-card .card-audio-btn.playing {
+        background: var(--primary);
+        color: #0a0c10;
+        animation: pulse 0.8s ease-in-out infinite;
+      }
+
+      /* ============ 练习面板 ============ */
       .practice-panel {
         background: var(--bg-1);
         border: 1px solid var(--border);
@@ -535,52 +714,43 @@
         transition: all 0.2s;
       }
 
-      .py-segment .py-base {
+      .py-char {
         font-family: "Share Tech Mono", monospace;
         font-size: 28px;
         color: var(--text-3);
         transition: color 0.15s;
       }
 
-      .py-segment .py-tone {
-        font-family: "Share Tech Mono", monospace;
-        font-size: 16px;
-        color: var(--text-3);
-        transition: color 0.15s;
-        margin-left: 1px;
+      .py-char.char-correct { color: var(--success) !important; }
+      .py-char.char-wrong { color: var(--error) !important; text-decoration: line-through; }
+      .py-char.char-current {
+        color: var(--primary) !important;
+        background: rgba(232, 133, 61, 0.25);
+        border-radius: 3px;
+        animation: currentCharPulse 0.8s ease-in-out infinite;
+      }
+      @keyframes currentCharPulse {
+        0%,100% { background: rgba(232,133,61,0.15); }
+        50% { background: rgba(232,133,61,0.35); }
       }
 
-      .py-segment.pending .py-base { color: var(--text-3); }
-      .py-segment.pending .py-tone { color: var(--text-3); }
-
+      .py-segment.pending .py-char { color: var(--text-3); }
       .py-segment.current {
         background: rgba(232,133,61,0.1);
         border-bottom: 2px solid var(--primary);
         animation: currentPulse 1s ease-in-out infinite;
       }
-      .py-segment.current .py-base { color: var(--primary); }
-      .py-segment.current .py-tone { color: var(--primary); }
       @keyframes currentPulse {
         0%,100% { background: rgba(232,133,61,0.05); }
         50% { background: rgba(232,133,61,0.15); }
       }
 
       .py-segment.correct { animation: correctFlash 0.3s ease; }
-      .py-segment.correct .py-base { color: var(--success); }
-      .py-segment.correct .py-tone { color: var(--success); }
+      .py-segment.correct .py-char { color: var(--success) !important; }
       @keyframes correctFlash {
         0% { transform: scale(1); }
         50% { transform: scale(1.08); }
         100% { transform: scale(1); }
-      }
-
-      .py-segment.wrong { animation: wrongShake 0.3s ease; }
-      .py-segment.wrong .py-base { color: var(--error); }
-      .py-segment.wrong .py-tone { color: var(--error); }
-      @keyframes wrongShake {
-        0%,100% { transform: translateX(0); }
-        25% { transform: translateX(-3px); }
-        75% { transform: translateX(3px); }
       }
 
       .word-meaning {
@@ -619,24 +789,8 @@
       .word-audio-btn.playing {
         background: var(--primary);
         color: #0a0c10;
-        animation: audioPulse 0.8s ease-in-out infinite;
+        animation: pulse 0.8s ease-in-out infinite;
       }
-      .word-audio-btn.loading::after {
-        content: "";
-        position: absolute;
-        inset: -3px;
-        border-radius: 50%;
-        border: 2px solid var(--primary);
-        border-top-color: transparent;
-        animation: spin 0.6s linear infinite;
-      }
-      @keyframes audioPulse {
-        0%,100% { box-shadow: 0 0 8px rgba(232,133,61,0.5); }
-        50% { box-shadow: 0 0 22px rgba(232,133,61,0.9); }
-      }
-      @keyframes spin { to { transform: rotate(360deg); } }
-
-      .word-audio-btn .audio-icon { line-height: 1; }
 
       .audio-tooltip {
         position: absolute;
@@ -656,20 +810,10 @@
         pointer-events: none;
         transition: opacity 0.25s, transform 0.25s;
         z-index: 50;
-        clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
       }
       .audio-tooltip.show {
         opacity: 1;
         transform: translateX(-50%) translateY(0);
-      }
-      .audio-tooltip::after {
-        content: "";
-        position: absolute;
-        top: 100%;
-        left: 50%;
-        transform: translateX(-50%);
-        border: 5px solid transparent;
-        border-top-color: var(--primary);
       }
 
       .word-hanzi-row {
@@ -691,6 +835,8 @@
         line-height: 1.8;
         color: var(--text-2);
         letter-spacing: 0.5px;
+        opacity: 0;
+        transition: opacity 0.6s ease;
       }
       .education-notice .notice-title {
         color: var(--accent);
@@ -699,45 +845,6 @@
         letter-spacing: 2px;
         margin-bottom: 6px;
         display: block;
-      }
-      .education-notice .notice-steps {
-        color: var(--text-3);
-        font-size: 11px;
-        letter-spacing: 0.3px;
-        margin-top: 4px;
-      }
-      .education-notice .notice-steps strong {
-        color: var(--primary);
-        font-weight: 500;
-      }
-
-      .level-card .card-audio-btn {
-        position: absolute;
-        bottom: 12px;
-        right: 14px;
-        width: 28px;
-        height: 28px;
-        border-radius: 50%;
-        border: 1px solid var(--border);
-        background: var(--bg-2);
-        color: var(--text-3);
-        font-size: 14px;
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        transition: all 0.2s;
-        z-index: 2;
-      }
-      .level-card .card-audio-btn:hover {
-        background: var(--primary);
-        color: #0a0c10;
-        border-color: var(--primary);
-      }
-      .level-card .card-audio-btn.playing {
-        background: var(--primary);
-        color: #0a0c10;
-        animation: audioPulse 0.8s ease-in-out infinite;
       }
 
       .input-zone { margin-top: 24px; position: relative; }
@@ -786,15 +893,6 @@
         color: var(--text-3);
         font-size: 14px;
         letter-spacing: 2px;
-      }
-
-      .py-separator::after {
-        content: "";
-        display: inline-block;
-        width: 1px;
-        height: 14px;
-        background: var(--border);
-        vertical-align: middle;
       }
 
       .control-bar { display: flex; gap: 12px; margin-top: 20px; justify-content: center; flex-wrap: wrap; }
@@ -882,39 +980,133 @@
         pointer-events: none;
       }
 
+      .ime-hint {
+        display: none;
+        margin-top: 12px;
+        padding: 8px 14px;
+        background: rgba(232, 133, 61, 0.08);
+        border: 1px solid rgba(232, 133, 61, 0.3);
+        border-radius: 4px;
+        font-size: 12px;
+        color: var(--primary);
+        text-align: center;
+        letter-spacing: 1px;
+        opacity: 0;
+        transition: opacity 0.4s ease;
+      }
+      .ime-hint.show {
+        display: block;
+        opacity: 1;
+      }
+
+      /* ============ 成绩结算视图 ============ */
+      .result-view {
+        max-width: 640px;
+        margin: 0 auto;
+        text-align: center;
+      }
+      .result-panel {
+        background: var(--bg-1);
+        border: 1px solid var(--border);
+        clip-path: var(--clip);
+        padding: 56px 48px;
+        position: relative;
+      }
+      .result-title {
+        font-family: "Noto Serif SC", serif;
+        font-weight: 700;
+        font-size: 28px;
+        letter-spacing: 0.1em;
+        margin-bottom: 8px;
+      }
+      .result-subtitle {
+        font-family: "Oswald", sans-serif;
+        font-size: 11px;
+        letter-spacing: 3px;
+        color: var(--text-3);
+        margin-bottom: 32px;
+      }
+
+      .grade-ring-wrap { position: relative; width: 160px; height: 160px; margin: 0 auto 36px; }
+      .grade-ring-wrap svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+      .grade-ring-bg { fill: none; stroke: var(--bg-3); stroke-width: 4; }
+      .grade-ring-fg {
+        fill: none; stroke-width: 4; stroke-linecap: round;
+        stroke-dasharray: 398;
+        stroke-dashoffset: 398;
+        transition: stroke-dashoffset 1.5s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .grade-ring-fg.grade-S { stroke: var(--gold); }
+      .grade-ring-fg.grade-A { stroke: var(--primary); }
+      .grade-ring-fg.grade-B { stroke: var(--accent); }
+      .grade-ring-fg.grade-C { stroke: var(--text-3); }
+
+      .grade-center {
+        position: absolute; inset: 0;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+      }
+      .grade-center .grade-letter {
+        font-family: "Oswald", sans-serif;
+        font-weight: 700;
+        font-size: 64px;
+        line-height: 1;
+      }
+      .grade-center.grade-S .grade-letter { color: var(--gold); }
+      .grade-center.grade-A .grade-letter { color: var(--primary); }
+      .grade-center.grade-B .grade-letter { color: var(--accent); }
+      .grade-center.grade-C .grade-letter { color: var(--text-3); }
+      .grade-center .grade-label {
+        font-family: "Share Tech Mono", monospace;
+        font-size: 11px;
+        color: var(--text-3);
+        letter-spacing: 2px;
+        margin-top: 4px;
+      }
+
+      .result-stats-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1px;
+        background: var(--border);
+        margin-bottom: 28px;
+      }
+      .result-stat { background: var(--bg-0); padding: 18px; text-align: center; }
+      .result-stat .stat-lbl {
+        font-family: "Oswald", sans-serif;
+        font-size: 10px;
+        letter-spacing: 2px;
+        color: var(--text-3);
+        margin-bottom: 6px;
+      }
+      .result-stat .stat-val { font-family: "Share Tech Mono", monospace; font-size: 24px; color: var(--text-0); }
+      .result-stat .stat-val.highlight { color: var(--primary); }
+
+      .result-comment {
+        font-size: 13px;
+        color: var(--text-2);
+        padding: 16px;
+        background: var(--bg-0);
+        border-left: 3px solid var(--primary);
+        margin-bottom: 28px;
+        line-height: 1.8;
+        text-align: left;
+      }
+
+      .result-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+      /* ============ 速查视图 ============ */
       .reference-section {
-        padding: 60px 24px 100px;
+        padding: 40px 24px 80px;
         max-width: 1200px;
         margin: 0 auto;
       }
-      .ref-header {
-        display: flex; align-items: center; gap: 16px;
-        margin-bottom: 32px;
-        cursor: pointer;
-        user-select: none;
-      }
-      .ref-header .deco { width: 40px; height: 2px; background: var(--accent); }
-      .ref-header h2 {
-        font-family: "Noto Serif SC", serif;
-        font-weight: 700;
-        font-size: clamp(1.3rem, 2.5vw, 1.8rem);
-        letter-spacing: 0.1em;
-        flex: 1;
-      }
-      .ref-header .toggle-icon { font-size: 24px; color: var(--primary); transition: transform 0.3s; }
-      .ref-header.open .toggle-icon { transform: rotate(45deg); }
-
-      .ref-content {
-        display: none;
+      .ref-block {
         background: var(--bg-1);
         border: 1px solid var(--border);
         clip-path: var(--clip);
         padding: 32px;
-        gap: 32px;
-        flex-direction: column;
+        margin-bottom: 28px;
       }
-      .ref-content.open { display: flex; }
-
       .ref-block h3 {
         font-family: "Oswald", sans-serif;
         font-weight: 500;
@@ -974,131 +1166,123 @@
       .sm-initial { font-family: "Share Tech Mono", monospace; color: var(--primary); font-weight: 700; }
       .sm-char { color: var(--text-2); font-size: 12px; }
 
-      .modal-overlay {
-        display: none;
-        position: fixed; inset: 0;
-        background: rgba(5, 7, 12, 0.85);
-        backdrop-filter: blur(8px);
-        -webkit-backdrop-filter: blur(8px);
-        z-index: 200;
-        justify-content: center;
-        align-items: center;
-        padding: 20px;
+      /* ============ 关于视图 ============ */
+      .about-view {
+        max-width: 720px;
+        margin: 0 auto;
       }
-      .modal-overlay.show { display: flex; }
-
-      .modal-panel {
+      .about-section {
+        margin-bottom: 28px;
+        padding: 24px;
         background: var(--bg-1);
         border: 1px solid var(--border);
         clip-path: var(--clip);
-        padding: 48px 40px;
-        max-width: 480px;
-        width: 100%;
-        text-align: center;
-        position: relative;
-        animation: modalIn 0.5s cubic-bezier(0.22, 1, 0.36, 1);
       }
-      @keyframes modalIn {
-        from { opacity: 0; transform: translateY(20px) scale(0.95); }
-        to { opacity: 1; transform: translateY(0) scale(1); }
+      .about-section h3 {
+        font-family: "Oswald", sans-serif;
+        font-weight: 500;
+        font-size: 13px;
+        letter-spacing: 2px;
+        color: var(--primary);
+        margin-bottom: 14px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
       }
-
-      .modal-close {
-        position: absolute;
-        top: 16px; right: 16px;
-        width: 32px; height: 32px;
-        background: transparent;
-        border: 1px solid var(--border);
-        color: var(--text-2);
-        cursor: pointer;
-        display: flex; align-items: center; justify-content: center;
-        transition: all 0.3s;
+      .about-section h3::before {
+        content: "";
+        width: 3px;
+        height: 14px;
+        background: var(--primary);
+      }
+      .about-section p {
         font-size: 14px;
+        color: var(--text-2);
+        line-height: 1.9;
       }
-      .modal-close:hover { border-color: var(--error); color: var(--error); }
-
-      .modal-title {
-        font-family: "Noto Serif SC", serif;
-        font-weight: 700;
-        font-size: 24px;
-        letter-spacing: 0.1em;
-        margin-bottom: 8px;
+      .about-section .steps {
+        counter-reset: step;
+        padding: 0;
+        list-style: none;
       }
-      .modal-subtitle {
+      .about-section .steps li {
+        counter-increment: step;
+        font-size: 14px;
+        color: var(--text-2);
+        padding: 8px 0 8px 32px;
+        position: relative;
+        line-height: 1.7;
+      }
+      .about-section .steps li::before {
+        content: counter(step);
+        position: absolute;
+        left: 0;
+        top: 8px;
+        width: 22px;
+        height: 22px;
+        background: var(--primary);
+        color: #0a0c10;
         font-family: "Oswald", sans-serif;
+        font-weight: 700;
         font-size: 11px;
-        letter-spacing: 3px;
-        color: var(--text-3);
-        margin-bottom: 32px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
       }
-
-      .grade-ring-wrap { position: relative; width: 140px; height: 140px; margin: 0 auto 32px; }
-      .grade-ring-wrap svg { width: 100%; height: 100%; transform: rotate(-90deg); }
-      .grade-ring-bg { fill: none; stroke: var(--bg-3); stroke-width: 4; }
-      .grade-ring-fg {
-        fill: none; stroke-width: 4; stroke-linecap: round;
-        stroke-dasharray: 398;
-        stroke-dashoffset: 398;
-        transition: stroke-dashoffset 1.5s cubic-bezier(0.22, 1, 0.36, 1);
-      }
-      .grade-ring-fg.grade-S { stroke: var(--gold); }
-      .grade-ring-fg.grade-A { stroke: var(--primary); }
-      .grade-ring-fg.grade-B { stroke: var(--accent); }
-      .grade-ring-fg.grade-C { stroke: var(--text-3); }
-
-      .grade-center {
-        position: absolute; inset: 0;
-        display: flex; flex-direction: column; align-items: center; justify-content: center;
-      }
-      .grade-center .grade-letter {
-        font-family: "Oswald", sans-serif;
-        font-weight: 700;
-        font-size: 56px;
-        line-height: 1;
-      }
-      .grade-center.grade-S .grade-letter { color: var(--gold); }
-      .grade-center.grade-A .grade-letter { color: var(--primary); }
-      .grade-center.grade-B .grade-letter { color: var(--accent); }
-      .grade-center.grade-C .grade-letter { color: var(--text-3); }
-      .grade-center .grade-label {
+      .about-footer {
+        margin-top: 40px;
+        padding-top: 24px;
+        border-top: 1px solid var(--border);
+        text-align: center;
         font-family: "Share Tech Mono", monospace;
         font-size: 11px;
         color: var(--text-3);
         letter-spacing: 2px;
-        margin-top: 4px;
       }
 
-      .modal-stats-grid {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 1px;
-        background: var(--border);
-        margin-bottom: 24px;
-      }
-      .modal-stat { background: var(--bg-0); padding: 16px; text-align: center; }
-      .modal-stat .stat-lbl {
-        font-family: "Oswald", sans-serif;
+      /* ============ 通用装饰 ============ */
+      .hud-corner {
+        position: fixed;
+        font-family: "Share Tech Mono", monospace;
         font-size: 10px;
-        letter-spacing: 2px;
         color: var(--text-3);
-        margin-bottom: 6px;
+        letter-spacing: 2px;
+        z-index: 50;
+        pointer-events: none;
       }
-      .modal-stat .stat-val { font-family: "Share Tech Mono", monospace; font-size: 22px; color: var(--text-0); }
-      .modal-stat .stat-val.highlight { color: var(--primary); }
+      .hud-corner.tl { top: 70px; left: 24px; }
+      .hud-corner.br { bottom: 20px; right: 24px; text-align: right; }
+      .hud-corner .hud-line { display: flex; gap: 8px; align-items: center; margin-bottom: 4px; }
+      .hud-corner .hud-line .label { color: var(--text-3); }
+      .hud-corner .hud-line .val { color: var(--primary); }
 
-      .modal-comment {
-        font-size: 13px;
-        color: var(--text-2);
-        padding: 14px;
-        background: var(--bg-0);
-        border-left: 3px solid var(--primary);
-        margin-bottom: 24px;
-        line-height: 1.8;
-        text-align: left;
+      .corner-deco {
+        position: fixed;
+        width: 20px;
+        height: 20px;
+        z-index: 999;
+        pointer-events: none;
+        opacity: 0.6;
       }
-      .modal-comment .quote-mark { color: var(--primary); font-size: 16px; margin-right: 4px; }
-
-      .modal-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+      .corner-deco::before,
+      .corner-deco::after {
+        content: "";
+        position: absolute;
+        background: var(--primary);
+      }
+      .corner-deco.tl { top: 16px; left: 16px; }
+      .corner-deco.tl::before { top: 0; left: 0; width: 20px; height: 2px; }
+      .corner-deco.tl::after { top: 0; left: 0; width: 2px; height: 20px; }
+      .corner-deco.tr { top: 16px; right: 16px; }
+      .corner-deco.tr::before { top: 0; right: 0; width: 20px; height: 2px; }
+      .corner-deco.tr::after { top: 0; right: 0; width: 2px; height: 20px; }
+      .corner-deco.bl { bottom: 16px; left: 16px; }
+      .corner-deco.bl::before { bottom: 0; left: 0; width: 20px; height: 2px; }
+      .corner-deco.bl::after { bottom: 0; left: 0; width: 2px; height: 20px; }
+      .corner-deco.br { bottom: 16px; right: 16px; }
+      .corner-deco.br::before { bottom: 0; right: 0; width: 20px; height: 2px; }
+      .corner-deco.br::after { bottom: 0; right: 0; width: 2px; height: 20px; }
 
       footer {
         text-align: center;
@@ -1109,9 +1293,8 @@
         color: var(--text-3);
         letter-spacing: 2px;
       }
-      footer .footer-line { margin-bottom: 6px; }
-      footer .footer-line .dot { color: var(--primary); margin: 0 8px; }
 
+      /* ============ 响应式 ============ */
       @media (max-width: 768px) {
         nav { padding: 14px 20px; }
         .nav-links { display: none; }
@@ -1121,52 +1304,120 @@
         .practice-header { flex-direction: column; gap: 12px; align-items: flex-start; }
         .practice-stats-top { gap: 16px; width: 100%; }
         .word-hanzi { letter-spacing: 0.1em; }
-        .py-segment .py-base { font-size: 22px; }
-        .py-segment .py-tone { font-size: 13px; }
+        .py-char { font-size: 22px; }
         .status-bar { grid-template-columns: repeat(2, 1fr); }
         .hud-corner { display: none; }
         .level-grid { grid-template-columns: 1fr; }
-        .mode-tabs { overflow-x: auto; }
-        .mode-tab { padding: 12px 18px; font-size: 11px; }
-        .ref-content { padding: 20px; }
+        .mode-cards { grid-template-columns: 1fr; }
+        .ref-block { padding: 20px; }
         .ref-shengmu-grid, .ref-yunmu-grid { grid-template-columns: repeat(2, 1fr); }
+        .result-panel { padding: 36px 24px; }
+        .grade-ring-wrap { width: 120px; height: 120px; }
+        .grade-center .grade-letter { font-size: 48px; }
       }
 
-      .py-tone sup { font-size: 0.75em; line-height: 0; vertical-align: super; }
-
-      .py-char.char-correct { color: var(--success) !important; }
-      .py-char.char-wrong { color: var(--error) !important; text-decoration: line-through; }
-      .py-char.char-current {
-        color: var(--primary) !important;
-        background: rgba(232, 133, 61, 0.25);
+      /* ============ 拼音字符渲染（模块化视图） ============ */
+      .pinyin-char {
+        display: inline-block;
+        font-family: "Share Tech Mono", monospace;
+        font-size: 28px;
+        color: var(--text-3);
+        transition: color 0.15s, background 0.15s;
+        padding: 2px 4px;
         border-radius: 3px;
+        min-width: 18px;
+        text-align: center;
+      }
+      .pinyin-char.current {
+        color: var(--primary);
+        background: rgba(232,133,61,0.25);
         animation: currentCharPulse 0.8s ease-in-out infinite;
       }
-      @keyframes currentCharPulse {
-        0%,100% { background: rgba(232,133,61,0.15); }
-        50% { background: rgba(232,133,61,0.35); }
+      .pinyin-char.typed { color: var(--text-1); }
+      .pinyin-char.wrong { color: var(--error); text-decoration: line-through; }
+      .pinyin-char.tone-mark { font-size: 18px; vertical-align: super; color: var(--accent); }
+      .pinyin-char.space { min-width: 12px; }
+
+      .word-hanzi.error-shake {
+        animation: charShake 0.4s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+      }
+      @keyframes charShake {
+        10%,90% { transform: translate3d(-1px,0,0); }
+        20%,80% { transform: translate3d(2px,0,0); }
+        30%,50%,70% { transform: translate3d(-4px,0,0); }
+        40%,60% { transform: translate3d(4px,0,0); }
       }
 
-      .py-caret {
-        font-family: "Share Tech Mono", monospace;
+      .word-pinyin.error-flash {
+        animation: pinyinErrorFlash 0.3s ease both;
+      }
+      @keyframes pinyinErrorFlash {
+        0%,100% { filter: none; }
+        50% { filter: brightness(1.8) hue-rotate(-30deg); }
+      }
+
+      .level-intro {
+        text-align: center;
+        padding: 20px;
+        background: rgba(232,133,61,0.08);
+        border: 1px solid var(--primary);
+        clip-path: var(--clip);
+        margin: 16px 0;
+        opacity: 0;
+        transition: opacity 0.4s;
+      }
+      .level-intro-title {
+        font-family: "Oswald", sans-serif;
         font-size: 18px;
-        color: var(--text-3);
-        margin: 0 1px;
-        transition: color 0.15s;
+        color: var(--primary);
+        letter-spacing: 3px;
+        margin-bottom: 8px;
       }
-      .py-segment.correct .py-caret { color: var(--success); }
-      .py-segment.wrong .py-caret { color: var(--error); }
-      .py-segment.current .py-caret { color: var(--primary); }
+      .level-intro-desc {
+        font-size: 13px;
+        color: var(--text-2);
+      }
 
-      .py-separator {
-        display: inline-block;
-        width: 16px;
-        height: 28px;
-        vertical-align: middle;
+      .result-level-info {
+        text-align: center;
+        font-family: "Share Tech Mono", monospace;
+        font-size: 11px;
+        color: var(--text-3);
+        letter-spacing: 2px;
+        margin: 16px 0 8px;
       }
+
+      .progress-text {
+        text-align: right;
+        font-family: "Share Tech Mono", monospace;
+        font-size: 10px;
+        color: var(--text-3);
+        letter-spacing: 1px;
+        margin-top: 4px;
+      }
+
+      .progress-bar-fill {
+        width: 100%;
+        height: 4px;
+        background: linear-gradient(90deg, var(--primary) 0%, var(--accent) var(--progress, 0%), var(--border) var(--progress, 0%), var(--border) 100%);
+        clip-path: var(--clip);
+        transition: all 0.3s ease;
+      }
+
+      /* grade ring stroke animation */
+      .grade-ring-fg {
+        fill: none;
+        stroke-width: 3;
+        stroke-linecap: round;
+        stroke-dasharray: 398;
+        stroke-dashoffset: 398;
+        transform: rotate(-90deg);
+        transform-origin: 70px 70px;
+      }
+
+      .tone-char { color: var(--primary); font-weight: 700; }
 
     </style>
-    <style id="dynamicExtra"></style>
   </head>
   <body>
     <canvas id="particleCanvas"></canvas>
@@ -1180,392 +1431,447 @@
       <div class="hud-line"><span class="val">TYPING</span><span class="label">SYSTEM</span></div>
     </div>
 
+    <div class="corner-deco tl"></div>
+    <div class="corner-deco tr"></div>
+    <div class="corner-deco bl"></div>
+    <div class="corner-deco br"></div>
+
     <nav>
-      <div class="nav-brand">
+      <div class="nav-brand" onclick="Router.navigate('home')">
         <div class="brand-icon">瓯</div>
         <div class="brand-text"><span>OUJIAN</span> · 瓯键</div>
       </div>
-      <div class="nav-links">
-        <a href="#hero">首页</a>
-        <a href="#training">训练</a>
-        <a href="#reference">速查</a>
-      </div>
-      <div class="nav-hud">
-        <span class="dot"></span>
-        <span>SYS ONLINE</span>
+      <div class="nav-center" id="navCenter">INITIALIZING...</div>
+      <div class="nav-actions">
+        <button class="nav-back-btn" id="navBackBtn" onclick="Router.back()">← 返回</button>
+        <button class="nav-icon-btn" title="拼音速查" onclick="Router.navigate('reference')">📖</button>
+        <button class="nav-icon-btn" title="关于" onclick="Router.navigate('about')">ℹ</button>
       </div>
     </nav>
 
     <div class="app-shell">
-      <section class="hero" id="hero">
-        <div class="hero-bg-breath"></div>
-        <div class="hero-content">
-          <h1 class="hero-main-title">瓯 键</h1>
-          <div class="hero-subtitle">WENZHOU DIALECT TYPING SYSTEM</div>
-          <div class="hero-divider"></div>
-          <p class="hero-desc">
-            温州话，八声入韵，是活着的古汉语化石。<br />
-            <span class="quote">每分钟都有方言在消失——用打字的方式，留住瓯音。</span>
-          </p>
-          <div class="hero-cta">
-            <a href="#training" class="cta-btn" id="heroCta">
-              <span class="arrow">▶</span>
-              <span>开 始 训 练</span>
-            </a>
-          </div>
-        </div>
-        <div class="hero-scroll-indicator">
-          <div class="scroll-text">SCROLL</div>
-          <div class="scroll-line"></div>
-        </div>
+
+      <!-- ========== 加载页 ========== -->
+      <section class="view-module active" id="view-loader">
+        <div class="loader-logo">瓯 键</div>
+        <div class="loader-sub">WENZHOU DIALECT TYPING SYSTEM</div>
+        <div class="loader-progress"><div class="loader-progress-fill"></div></div>
+        <div class="loader-version">v1.0 · LOADING MODULES...</div>
       </section>
 
-      <section class="training" id="training">
-        <div class="section-header">
-          <div class="deco"></div>
-          <h2>训 练 中 枢</h2>
-          <div class="en">// TRAINING TERMINAL</div>
-        </div>
-
-        <div class="mode-tabs">
-          <button class="mode-tab active" data-mode="free">
-            <span class="tab-num">01</span>
-            <span class="status-dot"></span>
-            <span>自由练习</span>
-          </button>
-          <button class="mode-tab" data-mode="level">
-            <span class="tab-num">02</span>
-            <span class="status-dot"></span>
-            <span>关卡挑战</span>
-          </button>
-          <button class="mode-tab" data-mode="speed">
-            <span class="tab-num">03</span>
-            <span class="status-dot"></span>
-            <span>速度测试</span>
-          </button>
-        </div>
-
-        <div class="level-grid" id="levelGrid" style="display:none;"></div>
-
-        <div class="practice-panel" id="practicePanel">
-          <div class="practice-header">
-            <div class="practice-mode-info">
-              <span class="mode-name" id="currentModeName">FREE MODE</span>
-              <span class="status-ind" id="statusInd">
-                <span class="dot"></span>
-                <span class="status-text">READY</span>
-              </span>
-            </div>
-            <div class="practice-stats-top">
-              <div class="stat-block">
-                <div class="stat-label">TIME</div>
-                <div class="stat-value" id="timeTop">00:00</div>
-              </div>
-              <div class="stat-block">
-                <div class="stat-label">CPM</div>
-                <div class="stat-value" id="cpmTop">0</div>
-              </div>
-            </div>
-          </div>
-
-          <div class="word-display-area">
-            <div class="word-hanzi-row">
-              <div class="word-hanzi" id="wordHanzi">按 下 任 意 键 开 始</div>
-              <button class="word-audio-btn" id="wordAudioBtn" title="真人发音示范" style="display:none;">
-                <span class="audio-icon">🔊</span>
-                <span class="audio-tooltip">音频资源接入中，敬请期待</span>
+      <!-- ========== 首页 ========== -->
+      <section class="view-module" id="view-home">
+        <div class="hero">
+          <div class="hero-bg-breath"></div>
+          <div class="hero-content">
+            <h1 class="hero-main-title stagger-in">瓯 键</h1>
+            <div class="hero-subtitle stagger-in">WENZHOU DIALECT TYPING SYSTEM</div>
+            <div class="hero-divider stagger-in"></div>
+            <p class="hero-desc stagger-in">
+              温州话，八声入韵，是活着的古汉语化石。<br />
+              <span class="quote">每分钟都有方言在消失——用打字的方式，留住瓯音。</span>
+            </p>
+            <div class="hero-cta stagger-in">
+              <button class="cta-btn" onclick="Router.navigate('modes')">
+                <span class="arrow">▶</span>
+                <span>开 始 训 练</span>
               </button>
             </div>
-            <div class="word-pinyin" id="wordPinyin"></div>
-            <div class="word-meaning" id="wordMeaning">
-              <span class="mean-label">释义</span>
-              <span class="mean-val">准备就绪，等待输入</span>
-            </div>
-            <div class="education-notice" id="eduNotice">
-              <span class="notice-title">◆ 学习指引 · LANGUAGE LEARNING GUIDE</span>
-              打字练习培养<span style="color:var(--accent);">拼音意识与词汇熟悉度</span>。真正掌握温州话需要结合真人发音跟读。
-              <br/>
-              <span class="notice-steps">建议：<strong>①看拼音</strong> → <strong>②听发音</strong>(点击 🔊) → <strong>③跟读</strong> → <strong>④打字巩固</strong></span>
-            </div>
           </div>
-
-          <div class="input-zone">
-            <input
-              type="text"
-              id="typing-input"
-              autocomplete="off"
-              autocapitalize="off"
-              spellcheck="false"
-              placeholder="输入温州话拼音（含^和声调数字，词间无需空格）..."
-            />
+          <div class="hero-scroll-indicator">
+            <div class="scroll-text">SCROLL</div>
+            <div class="scroll-line"></div>
           </div>
-
-          <div class="control-bar">
-            <button class="ctrl-btn" onclick="resetCurrent()">重置</button>
-            <button class="ctrl-btn" onclick="toggleSound()" id="soundBtn">音效: 开</button>
-            <button class="ctrl-btn primary" onclick="showAllScores()">最佳成绩</button>
-          </div>
-
-          <div class="status-bar">
-            <div class="status-cell">
-              <div class="cell-label">TIME</div>
-              <div class="cell-value" id="timeVal">00:00</div>
-            </div>
-            <div class="status-cell">
-              <div class="cell-label">CPM</div>
-              <div class="cell-value" id="cpmVal">0</div>
-            </div>
-            <div class="status-cell">
-              <div class="cell-label">ACCURACY</div>
-              <div class="cell-value" id="accVal">—</div>
-            </div>
-            <div class="status-cell progress-cell">
-              <div class="cell-label">PROGRESS</div>
-              <div class="cell-value" id="progressVal">0 / 0</div>
-              <div class="progress-bar-wrap">
-                <div class="progress-bar-fill" id="progressFill"></div>
-              </div>
-            </div>
-          </div>
-
-          <div class="burst-container" id="burstContainer"></div>
         </div>
       </section>
 
-      <section class="reference-section" id="reference">
-        <div class="ref-header" id="refHeader">
-          <div class="deco"></div>
-          <h2>温 州 话 拼 音 速 查</h2>
-          <div class="toggle-icon">+</div>
+      <!-- ========== 模式选择 ========== -->
+      <section class="view-module" id="view-modes">
+        <div class="training">
+          <div class="section-header stagger-in">
+            <div class="deco"></div>
+            <h2>模 式 选 择</h2>
+            <div class="en">// SELECT TRAINING MODE</div>
+          </div>
+          <div class="mode-cards">
+            <div class="mode-card stagger-in" onclick="enterFreeMode()">
+              <div class="mode-card-num">MODE 01</div>
+              <div class="mode-card-title">自由练习</div>
+              <div class="mode-card-desc">FREE PRACTICE</div>
+              <ul class="mode-card-features">
+                <li>全部词库随机抽取</li>
+                <li>无限练习，无时间压力</li>
+                <li>适合日常熟悉词汇</li>
+              </ul>
+              <div class="mode-card-action">▶ 进入练习</div>
+            </div>
+
+            <div class="mode-card stagger-in" onclick="Router.navigate('levels')">
+              <div class="mode-card-num">MODE 02</div>
+              <div class="mode-card-title">关卡挑战</div>
+              <div class="mode-card-desc">LEVEL CHALLENGE</div>
+              <ul class="mode-card-features">
+                <li>5 关渐进式词库</li>
+                <li>通关解锁下一关</li>
+                <li>本地存储最佳成绩</li>
+              </ul>
+              <div class="mode-card-action">▶ 选择关卡</div>
+            </div>
+
+            <div class="mode-card stagger-in" onclick="enterSpeedMode()">
+              <div class="mode-card-num">MODE 03</div>
+              <div class="mode-card-title">速度测试</div>
+              <div class="mode-card-desc">SPEED TEST · 60s</div>
+              <ul class="mode-card-features">
+                <li>60 秒极限挑战</li>
+                <li>测试 CPM 与准确率</li>
+                <li>训练打字节奏与稳定性</li>
+              </ul>
+              <div class="mode-card-action">▶ 开始测试</div>
+            </div>
+          </div>
         </div>
-        <div class="ref-content" id="refContent">
-          <div class="ref-block">
-            <h3>八 声 调 查 表</h3>
-            <table class="ref-tone-table">
-              <thead>
-                <tr>
-                  <th>调号</th>
-                  <th>调类</th>
-                  <th>例字</th>
-                  <th>拼音</th>
-                  <th>调值</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td class="tone-num">1</td>
-                  <td>阴平</td>
-                  <td class="char-cell">好</td>
-                  <td class="pinyin-cell">ho³³</td>
-                  <td class="value-cell">33</td>
-                </tr>
-                <tr>
-                  <td class="tone-num">2</td>
-                  <td>阳平</td>
-                  <td class="char-cell">门</td>
-                  <td class="pinyin-cell">mang³¹</td>
-                  <td class="value-cell">31</td>
-                </tr>
-                <tr>
-                  <td class="tone-num">3</td>
-                  <td>阴上</td>
-                  <td class="char-cell">你</td>
-                  <td class="pinyin-cell">ni⁴⁵</td>
-                  <td class="value-cell">45</td>
-                </tr>
-                <tr>
-                  <td class="tone-num">4</td>
-                  <td>阳上</td>
-                  <td class="char-cell">坐</td>
-                  <td class="pinyin-cell">zo³⁴</td>
-                  <td class="value-cell">34</td>
-                </tr>
-                <tr>
-                  <td class="tone-num">5</td>
-                  <td>阴去</td>
-                  <td class="char-cell">四</td>
-                  <td class="pinyin-cell">sy⁴²</td>
-                  <td class="value-cell">42</td>
-                </tr>
-                <tr>
-                  <td class="tone-num">6</td>
-                  <td>阳去</td>
-                  <td class="char-cell">大</td>
-                  <td class="pinyin-cell">dau¹¹</td>
-                  <td class="value-cell">11</td>
-                </tr>
-                <tr>
-                  <td class="tone-num">7</td>
-                  <td>阴入</td>
-                  <td class="char-cell">吃</td>
-                  <td class="pinyin-cell">chyai³²³</td>
-                  <td class="value-cell">323</td>
-                </tr>
-                <tr>
-                  <td class="tone-num">8</td>
-                  <td>阳入</td>
-                  <td class="char-cell">学</td>
-                  <td class="pinyin-cell">hak²¹²</td>
-                  <td class="value-cell">212</td>
-                </tr>
-              </tbody>
-            </table>
+      </section>
+
+      <!-- ========== 关卡选择 ========== -->
+      <section class="view-module" id="view-levels">
+        <div class="training">
+          <div class="section-header stagger-in">
+            <div class="deco"></div>
+            <h2>关 卡 选 择</h2>
+            <div class="en">// SELECT LEVEL</div>
+          </div>
+          <div class="level-grid" id="levelGrid"></div>
+        </div>
+      </section>
+
+      <!-- ========== 练习主界面 ========== -->
+      <section class="view-module" id="view-practice">
+        <div class="training">
+          <div class="practice-panel" id="practicePanel">
+            <div class="practice-header">
+              <div class="practice-mode-info">
+                <span class="mode-name" id="currentModeName">FREE MODE</span>
+                <span class="status-ind" id="statusInd">
+                  <span class="dot"></span>
+                  <span class="status-text">READY</span>
+                </span>
+              </div>
+              <div class="practice-stats-top">
+                <div class="stat-block">
+                  <div class="stat-label">TIME</div>
+                  <div class="stat-value" id="timeTop">00:00</div>
+                </div>
+                <div class="stat-block">
+                  <div class="stat-label">CPM</div>
+                  <div class="stat-value" id="cpmTop">0</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="word-display-area">
+              <div class="word-hanzi-row">
+                <div class="word-hanzi" id="charDisplay">按 下 任 意 键 开 始</div>
+                <button class="word-audio-btn" id="wordAudioBtn" title="真人发音示范">
+                  <span class="audio-icon">🔊</span>
+                </button>
+              </div>
+              <div class="word-pinyin" id="pinyinDisplay"></div>
+              <div class="word-meaning" id="wordMeaning">
+                <span class="mean-label">释义</span>
+                <span class="mean-val">准备就绪，等待输入</span>
+              </div>
+              <div class="level-intro" id="levelIntro" style="display:none;"></div>
+              <div class="education-notice" id="educationNotice" style="display:none;">
+                <span class="notice-title">📚 温州话拼音方案 · 特别提示</span>
+                本系统采用「温州话拼音方案」（wēnzhōu huà pīnyīn fāng'àn），1985 年由温大语言学专家方案。使用 <b>1-8</b> 标注声调，<b>^</b> 表示入声（第 4 声）。例如「瓯」= <code>^1</code>。点击每个词条旁的 🔊 可听真人发音。
+              </div>
+            </div>
+
+            <div class="input-zone">
+              <input
+                type="text"
+                id="typing-input"
+                autocomplete="off"
+                autocapitalize="off"
+                spellcheck="false"
+                placeholder="在此输入拼音，空格确认"
+              />
+              <div class="burst-container" id="burstContainer"></div>
+            </div>
+
+            <div class="control-bar">
+              <button class="ctrl-btn" id="btnReset" onclick="resetCurrent()">⟲ RESET</button>
+              <button class="ctrl-btn" id="soundBtn" onclick="toggleSound()">♪ 音效: 开</button>
+              <button class="ctrl-btn primary" onclick="showResult()">▶ 完 成</button>
+            </div>
+
+            <div class="status-bar">
+              <div class="status-cell">
+                <div class="cell-label">TIME</div>
+                <div class="cell-value" id="statusTimer">00:00</div>
+              </div>
+              <div class="status-cell">
+                <div class="cell-label">CPM</div>
+                <div class="cell-value" id="statusCpm">0</div>
+              </div>
+              <div class="status-cell">
+                <div class="cell-label">ACCURACY</div>
+                <div class="cell-value" id="statusAcc">100%</div>
+              </div>
+              <div class="status-cell progress-cell">
+                <div class="cell-label">PROGRESS</div>
+                <div class="progress-bar-wrap">
+                  <div class="progress-bar-fill" id="progressBar" style="--progress: 0%"></div>
+                </div>
+                <div class="progress-text" id="progressText">0 / 10</div>
+              </div>
+            </div>
+
+            <div class="ime-hint" id="imeHint" style="display:none;">
+              ⚠ 检测到中文输入法，请切换到英文半角模式后再输入拼音！
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== 成绩结算 ========== -->
+      <section class="view-module" id="view-result">
+        <div class="training">
+          <div class="result-view">
+            <div class="section-header stagger-in">
+              <div class="deco"></div>
+              <h2>成 绩 结 算</h2>
+              <div class="en">// TRAINING RESULT</div>
+            </div>
+            <div class="result-panel stagger-in">
+              <div class="result-title" id="resultTitle">训 练 完 成</div>
+              <div class="result-subtitle" id="resultSubtitle">RESULT ANALYSIS</div>
+
+              <div class="grade-ring-wrap">
+                <svg viewBox="0 0 140 140">
+                  <circle class="grade-ring-bg" cx="70" cy="70" r="63"></circle>
+                  <circle class="grade-ring-fg" id="gradeRing" cx="70" cy="70" r="63"></circle>
+                </svg>
+                <div class="grade-center" id="gradeCenter">
+                  <div class="grade-letter" id="resultGrade">A</div>
+                  <div class="grade-label" id="resultGradeLabel">GRADE</div>
+                </div>
+              </div>
+
+              <div class="result-stats-grid">
+                <div class="result-stat">
+                  <div class="stat-lbl">TIME</div>
+                  <div class="stat-val" id="resultTime">00:00</div>
+                </div>
+                <div class="result-stat">
+                  <div class="stat-lbl">WORDS</div>
+                  <div class="stat-val" id="resultWords">0</div>
+                </div>
+                <div class="result-stat">
+                  <div class="stat-lbl">CPM</div>
+                  <div class="stat-val highlight" id="resultCpm">0</div>
+                </div>
+                <div class="result-stat">
+                  <div class="stat-lbl">ACCURACY</div>
+                  <div class="stat-val highlight" id="resultAcc">100%</div>
+                </div>
+              </div>
+
+              <div class="result-level-info" id="resultLevelInfo">—</div>
+              <div class="result-comment" id="resultComment">
+                准备就绪，等待输入...
+              </div>
+
+              <div class="result-actions">
+                <button class="ctrl-btn" onclick="Router.navigate('modes')">⟲ 返回模式</button>
+                <button class="ctrl-btn primary" id="shareBtn" onclick="shareResult()">⇪ 分享成绩</button>
+                <button class="ctrl-btn" onclick="continuePractice()">▶ 继续练习</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== 拼音速查 ========== -->
+      <section class="view-module" id="view-reference">
+        <div class="reference-section">
+          <div class="section-header stagger-in">
+            <div class="deco"></div>
+            <h2>拼 音 速 查</h2>
+            <div class="en">// PINYIN REFERENCE</div>
           </div>
 
-          <div class="ref-block">
-            <h3>三 十 三 个 声 母</h3>
+          <div class="ref-block stagger-in">
+            <h3>八 声 表 · TONES</h3>
+            <div style="overflow-x: auto;">
+              <table class="ref-tone-table" id="toneTable">
+                <thead>
+                  <tr>
+                    <th>声调</th>
+                    <th>调值</th>
+                    <th>例字</th>
+                    <th>拼音</th>
+                    <th>说明</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="ref-block stagger-in">
+            <h3>声 母 表 · INITIALS</h3>
             <div class="ref-shengmu-grid" id="shengmuGrid"></div>
           </div>
 
-          <div class="ref-block">
-            <h3>三 十 五 个 韵 母</h3>
+          <div class="ref-block stagger-in">
+            <h3>韵 母 表 · FINALS</h3>
             <div class="ref-yunmu-grid" id="yunmuGrid"></div>
           </div>
         </div>
       </section>
 
-      <footer>
-        <div class="footer-line">
-          OUJIAN <span class="dot">//</span> WENZHOU DIALECT TYPING SYSTEM <span class="dot">//</span> V1.0
-        </div>
-        <div class="footer-line">© 瓯键 · 守护每一句乡音</div>
-      </footer>
-    </div>
+      <!-- ========== 关于 ========== -->
+      <section class="view-module" id="view-about">
+        <div class="training">
+          <div class="about-view">
+            <div class="section-header stagger-in">
+              <div class="deco"></div>
+              <h2>关 于 · 指 引</h2>
+              <div class="en">// ABOUT / GUIDE</div>
+            </div>
 
-    <div class="modal-overlay" id="modalOverlay">
-      <div class="modal-panel">
-        <button class="modal-close" onclick="closeModal()">✕</button>
-        <div class="modal-title" id="modalTitle">训练完成</div>
-        <div class="modal-subtitle" id="modalSubtitle">// MISSION REPORT</div>
-        <div class="grade-ring-wrap">
-          <svg viewBox="0 0 140 140">
-            <circle class="grade-ring-bg" cx="70" cy="70" r="63" />
-            <circle class="grade-ring-fg" id="gradeRing" cx="70" cy="70" r="63" />
-          </svg>
-          <div class="grade-center" id="gradeCenter">
-            <div class="grade-letter" id="gradeLetter">S</div>
-            <div class="grade-label" id="gradeLabel">RANK</div>
+            <div class="about-section stagger-in">
+              <h3>作 品 定 位</h3>
+              <p>瓯键（OUJIAN）是一款以温州话为载体的打字练习工具。它不是游戏，也不是无聊的重复劳动——每一次敲击键盘，都是在为一种拥有 1500 年历史的方言续命。在普通话和英语主导的信息时代，我们希望通过「打字」这个日常行为，让温州话以数字形式继续存活。</p>
+            </div>
+
+            <div class="about-section stagger-in">
+              <h3>学 习 路 径</h3>
+              <ol class="steps">
+                <li><b>看拼音：</b>掌握温州话拼音方案的声母、韵母和 8 个声调。</li>
+                <li><b>听发音：</b>点击词条旁的 🔊 按钮，听母语者的标准发音。</li>
+                <li><b>跟读：</b>对照拼音和发音，模仿跟读，感受声调变化。</li>
+                <li><b>打字巩固：</b>通过打字练习强化记忆，让肌肉记忆成为语言记忆的一部分。</li>
+              </ol>
+            </div>
+
+            <div class="about-section stagger-in">
+              <h3>拼 音 方 案</h3>
+              <p>本系统采用的温州话拼音方案，是在传统注音系统基础上改良的拉丁化方案。最大特点是使用数字 <b>1-8</b> 标注 8 个声调（包括入声），其中 <b>^</b> 符号代表入声。例如「瓯」字读作 <code>^1</code>（入声+第一调）。详细速查请点击导航栏 📖 图标。</p>
+            </div>
+
+            <div class="about-section stagger-in">
+              <h3>设 计 灵 感</h3>
+              <p>界面设计参考了 Hypergryph（鹰角网络）的深色工业战术风格——暗色调、切角面板、扫描线装饰、等宽字体数据显示。我们认为，一款方言保护工具应该像一座「堡垒」——坚固、冷峻、但内核温暖。</p>
+            </div>
+
+            <div class="about-section stagger-in">
+              <h3>版 权 声 明</h3>
+              <p>本作品仅用于方言保护与教育目的。所有词条数据、音频素材均为教学用途。如需转载或用于商业用途，请联 系作者。© 2026 小王</p>
+            </div>
+
+            <div class="about-footer">
+              OUJIAN v1.3 · WENZHOU DIALECT TYPING SYSTEM<br/>
+              Crafted with ♥ in Wenzhou
+            </div>
           </div>
         </div>
-        <div class="modal-stats-grid">
-          <div class="modal-stat">
-            <div class="stat-lbl">DURATION</div>
-            <div class="stat-val" id="modalTime">00:00</div>
-          </div>
-          <div class="modal-stat">
-            <div class="stat-lbl">CPM</div>
-            <div class="stat-val highlight" id="modalCpm">0</div>
-          </div>
-          <div class="modal-stat">
-            <div class="stat-lbl">ACCURACY</div>
-            <div class="stat-val" id="modalAcc">0%</div>
-          </div>
-          <div class="modal-stat">
-            <div class="stat-lbl">WORDS</div>
-            <div class="stat-val" id="modalWords">0</div>
-          </div>
-        </div>
-        <div class="modal-comment" id="modalComment"></div>
-        <div class="modal-actions">
-          <button class="ctrl-btn primary" onclick="shareResult()">分享成绩</button>
-          <button class="ctrl-btn" onclick="closeModal()">继续</button>
-        </div>
-      </div>
+      </section>
+
     </div>
 
     <script>
     /* ================================================================
      * 瓯键 OUJIAN · 温州话拼音打字辅助训练系统
-     * 核心 JS 逻辑 — 单文件原生 JS，零依赖
+     * 模块化视图 + 无缝转场 · 核心 JS 逻辑
      * ================================================================ */
 
     // ---------- 数据层 ----------
-    // 内部数据使用 caret 格式 (如 ni^45)，比较时将用户输入规范化为相同格式
-    // audioUrl 预留真人发音 URL 接入温州市图书馆"温州话资源库"(wzhzyk.db.wzlib.cn)
     const LEVELS = [
       {
         name: "初识瓯音",
         desc: "单字基础 · 八声入门",
         words: [
-          { char: "人", pinyin: "nang^11", mean: "人", audioUrl: "" },
-          { char: "大", pinyin: "deu^6", mean: "大", audioUrl: "" },
-          { char: "好", pinyin: "ho^33", mean: "好", audioUrl: "" },
-          { char: "我", pinyin: "nga^45", mean: "我", audioUrl: "" },
-          { char: "水", pinyin: "syu^45", mean: "水", audioUrl: "" },
-          { char: "山", pinyin: "sa^33", mean: "山", audioUrl: "" },
-          { char: "鱼", pinyin: "ngeiu^2", mean: "鱼", audioUrl: "" },
-          { char: "火", pinyin: "hu^45", mean: "火", audioUrl: "" },
-          { char: "门", pinyin: "mang^2", mean: "门", audioUrl: "" },
-          { char: "目", pinyin: "mo^8", mean: "眼睛", audioUrl: "" }
+          { char: "人", pinyin: "nang^11", mean: "人" },
+          { char: "大", pinyin: "deu^6", mean: "大" },
+          { char: "好", pinyin: "ho^33", mean: "好" },
+          { char: "我", pinyin: "nga^45", mean: "我" },
+          { char: "水", pinyin: "syu^45", mean: "水" },
+          { char: "山", pinyin: "sa^33", mean: "山" },
+          { char: "鱼", pinyin: "ngeiu^2", mean: "鱼" },
+          { char: "火", pinyin: "hu^45", mean: "火" },
+          { char: "门", pinyin: "mang^2", mean: "门" },
+          { char: "目", pinyin: "mo^8", mean: "眼睛" }
         ]
       },
       {
         name: "日常对答",
         desc: "问候交际 · 生活用语",
         words: [
-          { char: "你好", pinyin: "ni^45 ho^33", mean: "问候", audioUrl: "" },
-          { char: "再会", pinyin: "zai^42 we^11", mean: "再见", audioUrl: "" },
-          { char: "谢谢", pinyin: "zia^6 zia^6", mean: "感谢", audioUrl: "" },
-          { char: "吃饭", pinyin: "tshya^42 va^8", mean: "用餐", audioUrl: "" },
-          { char: "老师", pinyin: "lau^45 syu^33", mean: "教师", audioUrl: "" },
-          { char: "同学", pinyin: "dong^2 ghu^2", mean: "同学", audioUrl: "" },
-          { char: "上课", pinyin: "zang^45 kho^42", mean: "上课", audioUrl: "" },
-          { char: "作业", pinyin: "dzo^8 ghyi^8", mean: "作业", audioUrl: "" },
-          { char: "阿爸", pinyin: "a^7 pa^42", mean: "爸爸", audioUrl: "" },
-          { char: "阿妈", pinyin: "a^7 ma^33", mean: "妈妈", audioUrl: "" }
+          { char: "你好", pinyin: "ni^45 ho^33", mean: "问候" },
+          { char: "再会", pinyin: "zai^42 we^11", mean: "再见" },
+          { char: "谢谢", pinyin: "zia^6 zia^6", mean: "感谢" },
+          { char: "吃饭", pinyin: "tshya^42 va^8", mean: "用餐" },
+          { char: "老师", pinyin: "lau^45 syu^33", mean: "教师" },
+          { char: "同学", pinyin: "dong^2 ghu^2", mean: "同学" },
+          { char: "上课", pinyin: "zang^45 kho^42", mean: "上课" },
+          { char: "作业", pinyin: "dzo^8 ghyi^8", mean: "作业" },
+          { char: "阿爸", pinyin: "a^7 pa^42", mean: "爸爸" },
+          { char: "阿妈", pinyin: "a^7 ma^33", mean: "妈妈" }
         ]
       },
       {
         name: "数字时节",
         desc: "数目记时 · 日用数字",
         words: [
-          { char: "一", pinyin: "iai^7", mean: "1", audioUrl: "" },
-          { char: "二", pinyin: "nyi^6", mean: "2", audioUrl: "" },
-          { char: "三", pinyin: "sa^33", mean: "3", audioUrl: "" },
-          { char: "四", pinyin: "sy^42", mean: "4", audioUrl: "" },
-          { char: "五", pinyin: "ng^45", mean: "5", audioUrl: "" },
-          { char: "六", pinyin: "lo^8", mean: "6", audioUrl: "" },
-          { char: "七", pinyin: "tshai^7", mean: "7", audioUrl: "" },
-          { char: "八", pinyin: "po^7", mean: "8", audioUrl: "" },
-          { char: "九", pinyin: "jau^45", mean: "9", audioUrl: "" },
-          { char: "十", pinyin: "zai^8", mean: "10", audioUrl: "" }
+          { char: "一", pinyin: "iai^7", mean: "1" },
+          { char: "二", pinyin: "nyi^6", mean: "2" },
+          { char: "三", pinyin: "sa^33", mean: "3" },
+          { char: "四", pinyin: "sy^42", mean: "4" },
+          { char: "五", pinyin: "ng^45", mean: "5" },
+          { char: "六", pinyin: "lo^8", mean: "6" },
+          { char: "七", pinyin: "tshai^7", mean: "7" },
+          { char: "八", pinyin: "po^7", mean: "8" },
+          { char: "九", pinyin: "jau^45", mean: "9" },
+          { char: "十", pinyin: "zai^8", mean: "10" }
         ]
       },
       {
         name: "市井烟火",
         desc: "街巷俗语 · 生活百态",
         words: [
-          { char: "卵饭", pinyin: "lae^6 va^6", mean: "炒饭", audioUrl: "" },
-          { char: "鞋拖", pinyin: "ha^2 tha^33", mean: "拖鞋", audioUrl: "" },
-          { char: "闹热", pinyin: "nyau^6 nyi^8", mean: "热闹", audioUrl: "" },
-          { char: "天光", pinyin: "thi^33 kuao^33", mean: "早晨", audioUrl: "" },
-          { char: "黄昏", pinyin: "wang^2 hu^33", mean: "傍晚", audioUrl: "" },
-          { char: "该訾那", pinyin: "ke^33 zy^45 na^33", mean: "怎么办", audioUrl: "" },
-          { char: "娒", pinyin: "me^33", mean: "孩子", audioUrl: "" },
-          { char: "物事", pinyin: "mai^8 zy^6", mean: "东西", audioUrl: "" },
-          { char: "厝", pinyin: "tshu^42", mean: "房子", audioUrl: "" },
-          { char: "徛", pinyin: "ggi^4", mean: "站立", audioUrl: "" }
+          { char: "卵饭", pinyin: "lae^6 va^6", mean: "炒饭" },
+          { char: "鞋拖", pinyin: "ha^2 tha^33", mean: "拖鞋" },
+          { char: "闹热", pinyin: "nyau^6 nyi^8", mean: "热闹" },
+          { char: "天光", pinyin: "thi^33 kuao^33", mean: "早晨" },
+          { char: "黄昏", pinyin: "wang^2 hu^33", mean: "傍晚" },
+          { char: "该訾那", pinyin: "ke^33 zy^45 na^33", mean: "怎么办" },
+          { char: "娒", pinyin: "me^33", mean: "孩子" },
+          { char: "物事", pinyin: "mai^8 zy^6", mean: "东西" },
+          { char: "厝", pinyin: "tshu^42", mean: "房子" },
+          { char: "徛", pinyin: "ggi^4", mean: "站立" }
         ]
       },
       {
         name: "瓯语童谣",
         desc: "非遗传承 · 文化瑰宝",
         words: [
-          { char: "吃馄饨", pinyin: "chyai^7 wang^2 dang^6", mean: "童谣", audioUrl: "" },
-          { char: "叮叮当", pinyin: "ding^33 ding^33 taao^33", mean: "童谣名", audioUrl: "" },
-          { char: "月光光", pinyin: "nyv^8 kuao^33 kuao^33", mean: "童谣", audioUrl: "" },
-          { char: "温州话", pinyin: "iang^33 ciou^33 gho^6", mean: "温州话", audioUrl: "" },
-          { char: "八仙过海", pinyin: "po^7 si^33 gu^42 he^45", mean: "成语", audioUrl: "" },
-          { char: "龙船", pinyin: "lieu^2 dzy^2", mean: "龙舟", audioUrl: "" },
-          { char: "鼓词", pinyin: "gu^45 zy^2", mean: "温州曲艺", audioUrl: "" },
-          { char: "瓯绣", pinyin: "iau^33 siu^42", mean: "温州刺绣", audioUrl: "" },
-          { char: "瓯塑", pinyin: "iau^33 so^7", mean: "温州雕塑", audioUrl: "" },
-          { char: "瓯剧", pinyin: "iau^33 jyü^7", mean: "温州戏剧", audioUrl: "" }
+          { char: "吃馄饨", pinyin: "chyai^7 wang^2 dang^6", mean: "童谣" },
+          { char: "叮叮当", pinyin: "ding^33 ding^33 taao^33", mean: "童谣名" },
+          { char: "月光光", pinyin: "nyv^8 kuao^33 kuao^33", mean: "童谣" },
+          { char: "温州话", pinyin: "iang^33 ciou^33 gho^6", mean: "温州话" },
+          { char: "八仙过海", pinyin: "po^7 si^33 gu^42 he^45", mean: "成语" },
+          { char: "龙船", pinyin: "lieu^2 dzy^2", mean: "龙舟" },
+          { char: "鼓词", pinyin: "gu^45 zy^2", mean: "温州曲艺" },
+          { char: "瓯绣", pinyin: "iau^33 siu^42", mean: "温州刺绣" },
+          { char: "瓯塑", pinyin: "iau^33 so^7", mean: "温州雕塑" },
+          { char: "瓯剧", pinyin: "iau^33 jyü^7", mean: "温州戏剧" }
         ]
       }
     ];
 
-    // 自由练习从 5 关所有词条中取
     const FREE_POOL = (function() {
       const p = [];
       LEVELS.forEach(function(lv) { lv.words.forEach(function(w) { p.push(w); }); });
@@ -1600,6 +1906,17 @@
       { i: "nyu", c: "女" }
     ];
 
+    const TONES = [
+      { num: 1, value: "44", char: "天", pinyin: "thi^33", desc: "阴平 · 高平" },
+      { num: 2, value: "31", char: "人", pinyin: "nang^11", desc: "阳平 · 低降" },
+      { num: 3, value: "45", char: "好", pinyin: "ho^45", desc: "阴上 · 高上" },
+      { num: 4, value: "24", char: "有", pinyin: "yau^24", desc: "阳上 · 上升" },
+      { num: 5, value: "42", char: "去", pinyin: "khe^42", desc: "阴去 · 高降" },
+      { num: 6, value: "22", char: "会", pinyin: "wai^22", desc: "阳去 · 低平" },
+      { num: 7, value: "23", char: "一", pinyin: "iai^7", desc: "阴入 · 短升" },
+      { num: 8, value: "34", char: "白", pinyin: "ba^8", desc: "阳入 · 短升" }
+    ];
+
     // ---------- 状态层 ----------
     const state = {
       mode: "free",
@@ -1623,7 +1940,109 @@
       speedTestTotal: 60,
       speedTestRemaining: 60,
       totalTyped: 0,
-      currentWordErrors: 0
+      currentWordErrors: 0,
+      previousView: null
+    };
+
+    // ---------- 路由系统 ----------
+    const VIEW_NAMES = {
+      loader: "INITIALIZING...",
+      home: "首 页",
+      modes: "模 式 选 择",
+      levels: "关 卡 选 择",
+      practice: "打 字 练 习",
+      result: "成 绩 结 算",
+      reference: "拼 音 速 查",
+      about: "关 于 指 引"
+    };
+
+    const Router = {
+      current: "loader",
+      isTransitioning: false,
+      history: [],
+
+      navigate(toView) {
+        if (this.isTransitioning) return;
+        const oldView = document.getElementById("view-" + this.current);
+        const newView = document.getElementById("view-" + toView);
+        if (!newView) return;
+
+        this.isTransitioning = true;
+
+        const doShow = () => {
+          if (oldView) oldView.classList.remove("active");
+          newView.classList.add("active");
+          if (this.current !== "loader") {
+            this.history.push(this.current);
+          }
+          this.current = toView;
+          this.updateNav(toView);
+          this.isTransitioning = false;
+          window.scrollTo(0, 0);
+
+          if (toView === "practice") {
+            setTimeout(() => {
+              const input = document.getElementById("typing-input");
+              if (input) input.focus();
+            }, 300);
+          }
+          if (toView === "result") {
+            setTimeout(() => animateGradeRing(), 400);
+          }
+          if (toView === "levels") {
+            renderLevelGrid();
+          }
+          if (toView === "reference") {
+            populateToneTable();
+            populateReferenceGrids();
+          }
+        };
+
+        if (document.startViewTransition) {
+          document.startViewTransition(doShow);
+        } else {
+          if (oldView) {
+            oldView.animate(
+              [{ opacity: 1, transform: "scale(1) translateY(0)" }, { opacity: 0, transform: "scale(0.98) translateY(-8px)" }],
+              { duration: 200, easing: "ease-in", fill: "forwards" }
+            ).finished.then(() => {
+              doShow();
+              newView.animate(
+                [{ opacity: 0, transform: "scale(1.02) translateY(8px)" }, { opacity: 1, transform: "scale(1) translateY(0)" }],
+                { duration: 260, easing: "ease-out", fill: "both" }
+              );
+            });
+          } else {
+            doShow();
+            newView.animate(
+              [{ opacity: 0, transform: "translateY(12px)" }, { opacity: 1, transform: "translateY(0)" }],
+              { duration: 300, easing: "ease-out", fill: "both" }
+            );
+          }
+        }
+      },
+
+      back() {
+        if (this.history.length <= 1) {
+          this.navigate("home");
+          return;
+        }
+        this.history.pop();
+        const prev = this.history[this.history.length - 1];
+        this.navigate(prev);
+      },
+
+      updateNav(viewName) {
+        const center = document.getElementById("navCenter");
+        const backBtn = document.getElementById("navBackBtn");
+        if (center) center.textContent = VIEW_NAMES[viewName] || viewName.toUpperCase();
+
+        if (viewName === "home" || viewName === "loader") {
+          if (backBtn) backBtn.classList.remove("show");
+        } else {
+          if (backBtn) backBtn.classList.add("show");
+        }
+      }
     };
 
     // ---------- 工具函数 ----------
@@ -1649,7 +2068,6 @@
       return safeLS("oujian_scores") || {};
     }
 
-    // 上标映射
     const SS_MAP = { "0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹" };
     function toSuperscript(s) {
       let r = "";
@@ -1657,16 +2075,13 @@
       return r;
     }
 
-    // 将词条拼音转为显示格式 (ni^45 -> ni⁴⁵)，保留空格分隔音节
     function toDisplayPinyin(raw) {
       return raw.replace(/(\w+)\^(\d+)/g, function(_, base, tone) {
         return base + toSuperscript(tone);
       });
     }
 
-    // 将用户输入规范化：移除空格、将上标数字转普通数字
     function normalizeInput(raw) {
-      // 上标 -> 普通
       const sup = { "⁰":"0","¹":"1","²":"2","³":"3","⁴":"4","⁵":"5","⁶":"6","⁷":"7","⁸":"8","⁹":"9" };
       let out = "";
       for (let i = 0; i < raw.length; i++) {
@@ -1677,7 +2092,6 @@
       return out;
     }
 
-    // 构建渲染段：将 raw 拼音拆分为带 startIdx / endIdx 的片段
     function buildSegments(rawPinyin) {
       const segs = [];
       const parts = rawPinyin.split(" ");
@@ -1696,22 +2110,17 @@
         }
         const displayTone = toSuperscript(tone);
         const displayFull = base + displayTone;
-
-        // 为 part 中每个字符构建 {raw, display} 数组
         const chars = [];
         for (let j = 0; j < part.length; j++) {
           chars.push({ raw: part[j], display: part[j] });
         }
-        // 对 tone 位置范围的字符，将其 display 替换为上标版本
         if (caretPos >= 0) {
-          // tone 范围：caretPos+1 到 part.length-1
           let toneIdx = 0;
           for (let j = caretPos + 1; j < part.length; j++) {
             chars[j].display = displayTone[toneIdx] || chars[j].display;
             toneIdx++;
           }
         }
-
         segs.push({
           base: base,
           tone: tone,
@@ -1727,7 +2136,6 @@
       return segs;
     }
 
-    // 格式化时间
     function fmtTime(ms) {
       const s = Math.floor(ms / 1000);
       const m = Math.floor(s / 60);
@@ -1735,7 +2143,6 @@
       return (m < 10 ? "0" : "") + m + ":" + (sec < 10 ? "0" : "") + sec;
     }
 
-    // 评级
     function getGrade(cpm, acc) {
       if (acc >= 0.95 && cpm >= 40) return "S";
       if (acc >= 0.90 && cpm >= 30) return "A";
@@ -1800,26 +2207,27 @@
       } catch (e) {}
     }
 
-    // ---------- 真人发音示范模块 ----------
-    // 音频资源接入接口：温州市图书馆"温州话资源库" wzhzyk.db.wzlib.cn
-    // 当前 audioUrl 字段为空，使用 Web Audio API 合成占位提示音
-    // 未来可通过 fetchAudioFromWZLibrary() 接入真实音频 URL
-
     let currentPlayingAudio = null;
+
+    function stopCurrentAudio() {
+      if (currentPlayingAudio) {
+        try { currentPlayingAudio.pause(); currentPlayingAudio.currentTime = 0; } catch (e) {}
+        currentPlayingAudio = null;
+      }
+      document.querySelectorAll(".word-audio-btn.playing, .card-audio-btn.playing").forEach(function(b) {
+        b.classList.remove("playing");
+      });
+    }
 
     function playWordAudio(word) {
       if (!word) return;
       const btn = document.getElementById("wordAudioBtn");
-      const existing = word.audioUrl;
-
-      // 停止之前正在播放的音频
       stopCurrentAudio();
 
-      if (existing && existing.trim() !== "") {
-        playRealAudio(existing, btn);
+      if (word.audioUrl && word.audioUrl.trim() !== "") {
+        playRealAudio(word.audioUrl, btn);
       } else {
         synthesizePlaceholderTone();
-        showAudioTooltip(btn);
       }
     }
 
@@ -1828,118 +2236,52 @@
         const audio = new Audio();
         audio.src = url;
         audio.preload = "auto";
-
-        if (btn) {
-          btn.classList.add("playing");
-        }
-
+        if (btn) btn.classList.add("playing");
         audio.addEventListener("ended", function() {
           if (btn) btn.classList.remove("playing");
           currentPlayingAudio = null;
         });
-
         audio.addEventListener("error", function() {
           if (btn) btn.classList.remove("playing");
           currentPlayingAudio = null;
-          showAudioTooltip(btn, "音频加载失败，请检查网络");
           synthesizePlaceholderTone();
         });
-
         currentPlayingAudio = audio;
         audio.play().catch(function() {
           if (btn) btn.classList.remove("playing");
           currentPlayingAudio = null;
-          showAudioTooltip(btn, "播放被浏览器阻止");
         });
       } catch (e) {
         if (btn) btn.classList.remove("playing");
-        showAudioTooltip(btn, "播放失败");
       }
-    }
-
-    function stopCurrentAudio() {
-      if (currentPlayingAudio) {
-        try {
-          currentPlayingAudio.pause();
-          currentPlayingAudio.currentTime = 0;
-        } catch (e) {}
-        currentPlayingAudio = null;
-      }
-      document.querySelectorAll(".word-audio-btn.playing, .card-audio-btn.playing").forEach(function(b) {
-        b.classList.remove("playing");
-      });
     }
 
     function synthesizePlaceholderTone() {
       if (!audioCtx) return;
       try {
-        // 合成一个简短的"拨号"提示音：双音阶（模拟"待接入"状态）
         const now = audioCtx.currentTime;
-        const osc1 = audioCtx.createOscillator();
-        const gain1 = audioCtx.createGain();
-        osc1.connect(gain1);
-        gain1.connect(audioCtx.destination);
-        osc1.type = "sine";
-        osc1.frequency.setValueAtTime(520, now);
-        osc1.frequency.linearRampToValueAtTime(420, now + 0.12);
-        gain1.gain.setValueAtTime(0.18, now);
-        gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
-        osc1.start(now);
-        osc1.stop(now + 0.18);
-
-        const osc2 = audioCtx.createOscillator();
-        const gain2 = audioCtx.createGain();
-        osc2.connect(gain2);
-        gain2.connect(audioCtx.destination);
-        osc2.type = "sine";
-        osc2.frequency.setValueAtTime(660, now + 0.2);
-        osc2.frequency.linearRampToValueAtTime(520, now + 0.35);
-        gain2.gain.setValueAtTime(0.15, now + 0.2);
-        gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
-        osc2.start(now + 0.2);
-        osc2.stop(now + 0.38);
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(400, now);
+        gain.gain.setValueAtTime(0.15, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+        osc.start(now);
+        osc.stop(now + 0.15);
       } catch (e) {}
     }
 
-    function showAudioTooltip(btn, customMsg) {
-      if (!btn) return;
-      const tooltip = btn.querySelector(".audio-tooltip");
-      if (!tooltip) return;
-      if (customMsg) tooltip.textContent = customMsg;
-      tooltip.classList.add("show");
-      clearTimeout(tooltip._hideTimer);
-      tooltip._hideTimer = setTimeout(function() {
-        tooltip.classList.remove("show");
-        if (customMsg) tooltip.textContent = "音频资源接入中，敬请期待";
-      }, 2200);
-    }
-
-    // ---------- 未来扩展接口 ----------
-    // 接入温州市图书馆"温州话资源库"(wzhzyk.db.wzlib.cn) 真实音频
-    // 或通过 AI 语音合成 / 真人录音 API 动态获取
-    function fetchAudioFromWZLibrary(char, pinyin) {
-      return new Promise(function(resolve) {
-        // TODO: 对接温州市图书馆 API
-        // const url = `https://wzhzyk.db.wzlib.cn/api/audio?char=${encodeURIComponent(char)}&pinyin=${encodeURIComponent(pinyin)}`;
-        // fetch(url).then(r => r.json()).then(data => resolve(data.audioUrl));
-        // 当前返回空字符串占位
-        resolve("");
-      });
-    }
-
-    // 未来：批量预加载当前关所有音频
-    function preloadLevelAudio(levelIdx) {
-      if (levelIdx < 0 || levelIdx >= LEVELS.length) return;
-      const words = LEVELS[levelIdx].words;
-      words.forEach(function(w) {
-        if (!w.audioUrl || w.audioUrl.trim() === "") {
-          fetchAudioFromWZLibrary(w.char, w.pinyin).then(function(url) {
-            if (url && url.trim()) {
-              w.audioUrl = url;
-            }
-          });
-        }
-      });
+    function playLevelSample(lvIdx, btn) {
+      if (btn) {
+        stopCurrentAudio();
+        btn.classList.add("playing");
+      }
+      synthesizePlaceholderTone();
+      setTimeout(function() {
+        if (btn) btn.classList.remove("playing");
+      }, 400);
     }
 
     // ---------- Canvas 粒子背景 ----------
@@ -1986,6 +2328,10 @@
     }
 
     function animateParticles() {
+      if (document.hidden) {
+        requestAnimationFrame(animateParticles);
+        return;
+      }
       pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
       for (let i = 0; i < particles.length; i++) {
         const p = particles[i];
@@ -2013,470 +2359,404 @@
       requestAnimationFrame(animateParticles);
     }
 
-    // ---------- 渲染词条 ----------
-    function renderWord() {
-      state.segments = buildSegments(state.currentTargetRaw);
+    // ---------- 渲染逻辑 ----------
+    let isComposing = false;
+    let deadKeyPending = false;
 
-      const hanziEl = document.getElementById("wordHanzi");
-      const pinyinEl = document.getElementById("wordPinyin");
-      const meanEl = document.getElementById("wordMeaning");
-      const audioBtn = document.getElementById("wordAudioBtn");
+    function populateToneTable() {
+      const tb = document.getElementById("toneTable");
+      if (!tb || tb.dataset.populated) return;
+      tb.innerHTML = TONES.map(function(t) {
+        return '<tr><td>' + t.num + '</td><td>' + t.value + '</td><td class="tone-char">' + t.char + '</td><td>' + t.desc + '</td></tr>';
+      }).join("");
+      tb.dataset.populated = "1";
+    }
 
-      hanziEl.textContent = state.currentWord ? state.currentWord.char : "";
-      meanEl.innerHTML = '<span class="mean-label">释义</span><span class="mean-val">' + (state.currentWord ? state.currentWord.mean : "") + '</span>';
-
-      // 显示/隐藏音频按钮
-      if (state.currentWord) {
-        audioBtn.style.display = "inline-flex";
-      } else {
-        audioBtn.style.display = "none";
+    function populateReferenceGrids() {
+      const sm = document.getElementById("shengmuGrid");
+      if (sm && sm.innerHTML === "") {
+        sm.innerHTML = SHENGMU.map(function(s) {
+          return '<div class="ref-shengmu-item"><span class="sm-initial">' + s.i + '</span><span class="sm-char">' + s.c + '</span></div>';
+        }).join("");
       }
-
-      // 渲染拼音（分音节片段）
-      let html = "";
-      const targetLen = getTargetLen();
-      state.segments.forEach(function(seg, si) {
-        let segClass = "py-segment pending";
-        if (state.inputBuffer.length >= seg.endIdx) segClass = "py-segment correct";
-        else if (state.inputBuffer.length >= seg.startIdx) segClass = "py-segment current";
-        else if (si === 0) segClass = "py-segment current";
-
-        let charHtml = "";
-        seg.chars.forEach(function(ch, localIdx) {
-          const globalIdx = seg.startIdx + localIdx;
-          let cls = "";
-          if (globalIdx < state.inputBuffer.length) {
-            cls = (state.inputBuffer[globalIdx] === ch.raw) ? "char-correct" : "char-wrong";
-          } else if (globalIdx === state.inputBuffer.length && state.inputBuffer.length < targetLen) {
-            cls = "char-current";
-          }
-          charHtml += '<span class="py-char ' + cls + '">' + ch.display + '</span>';
-        });
-        html += '<span class="' + segClass + '" data-seg="' + si + '">' + charHtml + '</span>';
-      });
-      pinyinEl.innerHTML = html;
-
-      updateStatus();
-    }
-
-    function getTargetLen() {
-      if (!state.segments || state.segments.length === 0) return 0;
-      let total = 0;
-      state.segments.forEach(function(s) { total += s.rawPart.length; });
-      return total;
-    }
-
-    function getTargetChar(idx) {
-      if (!state.segments || state.segments.length === 0) return "";
-      let pos = 0;
-      for (let i = 0; i < state.segments.length; i++) {
-        const seg = state.segments[i];
-        if (idx < pos + seg.rawPart.length) {
-          return seg.rawPart[idx - pos];
-        }
-        pos += seg.rawPart.length;
-      }
-      return "";
-    }
-
-    // ---------- 状态显示 ----------
-    function updateStatus() {
-      const targetLen = getTargetLen();
-      const curLen = state.inputBuffer.length;
-
-      // 更新输入框显示
-      const input = document.getElementById("typing-input");
-      // 规范化输入（将^转换不可见，实际显示字符按 segment 展示，但 input 显示用户原样输入）
-      // 由于 input 是原生输入控件，我们让其 value 始终 = inputBuffer（含 ^）
-      if (input.value !== state.inputBuffer) {
-        input.value = state.inputBuffer;
-      }
-
-      // 时间
-      document.getElementById("timeVal").textContent = fmtTime(state.elapsedMs);
-      document.getElementById("timeTop").textContent = fmtTime(state.elapsedMs);
-
-      // CPM
-      const minutes = state.elapsedMs / 60000;
-      const cpm = minutes > 0 ? Math.round(state.correctChars / minutes) : 0;
-      document.getElementById("cpmVal").textContent = cpm;
-      document.getElementById("cpmTop").textContent = cpm;
-
-      // 正确率
-      const acc = state.totalTyped > 0 ? Math.round((state.correctChars / state.totalTyped) * 100) : 0;
-      document.getElementById("accVal").textContent = state.totalTyped > 0 ? acc + "%" : "—";
-
-      // 进度
-      let progressText = "";
-      let progressPercent = 0;
-      if (state.mode === "level") {
-        const total = state.levelWords.length;
-        progressText = state.completedWords + " / " + total;
-        progressPercent = total > 0 ? (state.completedWords / total) * 100 : 0;
-      } else if (state.mode === "free") {
-        progressText = "已完成 " + state.completedWords;
-        progressPercent = Math.min(100, state.completedWords * 2);
-      } else if (state.mode === "speed") {
-        progressText = "剩余 " + state.speedTestRemaining + "s";
-        progressPercent = state.speedTestTotal > 0 ? (state.speedTestRemaining / state.speedTestTotal) * 100 : 0;
-      }
-      document.getElementById("progressVal").textContent = progressText;
-      document.getElementById("progressFill").style.width = progressPercent + "%";
-    }
-
-    // ---------- 训练控制 ----------
-    function startTimer() {
-      if (state.timerId) return;
-      state.startTime = Date.now();
-      state.timerId = setInterval(function() {
-        state.elapsedMs = Date.now() - state.startTime;
-        if (state.mode === "speed") {
-          state.speedTestRemaining = Math.max(0, state.speedTestTotal - Math.floor(state.elapsedMs / 1000));
-          if (state.speedTestRemaining <= 0) {
-            endSpeedTest();
-            return;
-          }
-        }
-        updateStatus();
-      }, 100);
-    }
-
-    function stopTimer() {
-      if (state.timerId) {
-        clearInterval(state.timerId);
-        state.timerId = null;
+      const ym = document.getElementById("yunmuGrid");
+      if (ym && ym.innerHTML === "") {
+        ym.innerHTML = YUNMU.map(function(y) {
+          return '<div class="ref-yunmu-item"><span class="sm-initial">' + y.i + '</span><span class="sm-char">' + y.c + '</span></div>';
+        }).join("");
       }
     }
 
-    function setMode(mode) {
-      state.mode = mode;
-      // 更新标签
-      document.querySelectorAll(".mode-tab").forEach(function(btn) {
-        btn.classList.toggle("active", btn.dataset.mode === mode);
-      });
-      // 更新关卡网格显示
+    function renderLevelGrid() {
       const grid = document.getElementById("levelGrid");
-      if (mode === "level") {
-        grid.style.display = "grid";
-        renderLevelGrid();
-      } else {
-        grid.style.display = "none";
-      }
-      const nameMap = { free: "FREE MODE", level: "LEVEL MODE", speed: "SPEED MODE" };
-      document.getElementById("currentModeName").textContent = nameMap[mode];
-      // 重置训练
-      resetTraining(false);
-      if (mode === "free") {
-        pickFreeWord();
-      } else if (mode === "speed") {
-        pickFreeWord();
-        // 速度测试：立即启动倒计时
-        state.isActive = true;
-        state.speedTestRemaining = state.speedTestTotal;
-        document.getElementById("statusInd").classList.add("active");
-        document.getElementById("statusInd").querySelector(".status-text").textContent = "ACTIVE";
-        startTimer();
-      } else if (mode === "level") {
-        showLevelIntro();
-      }
-      focusInput();
+      if (!grid) return;
+      const scores = loadScores();
+      const unlockedIdx = getHighestUnlockedIdx();
+      grid.innerHTML = LEVELS.map(function(lv, i) {
+        const locked = i > unlockedIdx;
+        const s = scores["level_" + i];
+        const badge = s ? '<span class="level-badge grade-' + s.grade + '">' + s.grade + '</span>' : '';
+        const title = locked ? "LEVEL LOCKED" : (s ? "BEST: " + s.grade + "级" : "NOT STARTED");
+        const onclick = locked ? '' : 'onclick="enterLevel(' + i + ')"';
+        const audioclick = locked ? '' : 'onclick="playLevelSample(' + i + ', this); event.stopPropagation();"';
+        return '<div class="level-card' + (locked ? ' locked' : '') + '" ' + onclick + '>' +
+          '<div class="level-card-accent"></div>' +
+          '<div class="level-card-header">' +
+            '<span class="level-card-title">LV.0' + (i + 1) + ' ' + lv.name + '</span>' +
+            '<button class="card-audio-btn" ' + audioclick + ' title="听示例">▶</button>' +
+          '</div>' +
+          '<div class="level-card-desc">' + lv.desc + '</div>' +
+          '<div class="level-card-meta">' +
+            (locked ? '<span class="level-lock">🔒</span>' : (s ? 'BEST: ' + s.grade + '级' : 'NOT STARTED')) +
+            '<span>' + lv.words.length + ' WORDS</span>' +
+          '</div>' +
+          badge +
+          '<div class="level-card-status">' + title + '</div>' +
+        '</div>';
+      }).join("");
     }
 
-    function endSpeedTest() {
-      stopTimer();
-      const acc = state.totalTyped > 0 ? state.correctChars / state.totalTyped : 0;
-      const minutes = state.elapsedMs / 60000;
-      const cpm = minutes > 0 ? Math.round(state.correctChars / minutes) : 0;
-      const grade = getGrade(cpm, acc);
-      showResultModal(cpm, acc, state.completedWords, state.elapsedMs, grade);
-      // 之后重置
-      state.isActive = false;
-      state.currentTargetRaw = "";
-      state.currentWord = null;
+    function getHighestUnlockedIdx() {
+      const scores = loadScores();
+      let maxIdx = 0;
+      for (let i = 0; i < LEVELS.length; i++) {
+        if (scores["level_" + i]) maxIdx = i + 1;
+      }
+      return Math.min(maxIdx, LEVELS.length - 1);
+    }
+
+    function renderWord() {
+      const word = state.currentWord;
+      if (!word) return;
+      state.currentTargetRaw = word.pinyin;
+      state.segments = buildSegments(word.pinyin);
       state.inputBuffer = "";
-      document.getElementById("typing-input").value = "";
-      showStartHint();
+
+      const input = document.getElementById("typing-input");
+      input.value = "";
+
+      const charDisplay = document.getElementById("charDisplay");
+      charDisplay.textContent = word.char;
+
+      const meaningEl = document.getElementById("wordMeaning");
+      if (meaningEl) {
+        const val = meaningEl.querySelector(".mean-val");
+        if (val) val.textContent = word.mean || "";
+      }
+
+      const pinyinDisplay = document.getElementById("pinyinDisplay");
+      pinyinDisplay.innerHTML = "";
+
+      let charIdx = 0;
+      state.segments.forEach(function(seg, segIdx) {
+        seg.chars.forEach(function(ch) {
+          const span = document.createElement("span");
+          span.className = "pinyin-char" + (charIdx === 0 ? " current" : "");
+          span.textContent = ch.display;
+          span.dataset.idx = charIdx;
+          if (ch.display !== ch.raw) span.classList.add("tone-mark");
+          pinyinDisplay.appendChild(span);
+          charIdx++;
+        });
+        if (segIdx < state.segments.length - 1) {
+          const sp = document.createElement("span");
+          sp.className = "pinyin-char space";
+          sp.textContent = " ";
+          pinyinDisplay.appendChild(sp);
+          charIdx++;
+        }
+      });
+
+      const audioBtn = document.getElementById("wordAudioBtn");
+      if (audioBtn) {
+        audioBtn.style.display = "";
+        audioBtn.onclick = function() { playWordAudio(word); };
+      }
+    }
+
+    function updatePinyinHighlight() {
+      const pinyinDisplay = document.getElementById("pinyinDisplay");
+      const input = document.getElementById("typing-input");
+      const val = input.value;
+      const chars = pinyinDisplay.querySelectorAll(".pinyin-char");
+      const cursorIdx = val.length;
+      for (let i = 0; i < chars.length; i++) {
+        const ch = chars[i];
+        ch.classList.remove("current", "typed", "wrong");
+        if (i === cursorIdx) {
+          ch.classList.add("current");
+        } else if (i < cursorIdx) {
+          ch.classList.add("typed");
+        }
+      }
+    }
+
+    function updateProgress() {
+      const bar = document.getElementById("progressBar");
+      const txt = document.getElementById("progressText");
+      if (!bar || !txt) return;
+      if (state.mode === "level") {
+        const pct = ((state.wordIndex) / state.levelWords.length) * 100;
+        bar.style.setProperty("--progress", pct + "%");
+        txt.textContent = state.wordIndex + " / " + state.levelWords.length;
+      } else if (state.mode === "speed") {
+        const pct = ((state.speedTestTotal - state.speedTestRemaining) / state.speedTestTotal) * 100;
+        bar.style.setProperty("--progress", pct + "%");
+        txt.textContent = state.completedWords + " WORDS";
+      } else {
+        bar.style.setProperty("--progress", "100%");
+        txt.textContent = "自由练习";
+      }
+    }
+
+    function updateStatus() {
+      document.getElementById("statusTimer").textContent = fmtTime(state.elapsedMs);
+      document.getElementById("statusCpm").textContent = computeCpm();
+      document.getElementById("statusAcc").textContent = computeAcc();
+      const timeTop = document.getElementById("timeTop");
+      if (timeTop) timeTop.textContent = fmtTime(state.elapsedMs);
+      const cpmTop = document.getElementById("cpmTop");
+      if (cpmTop) cpmTop.textContent = computeCpm();
+      updateProgress();
+    }
+
+    function computeCpm() {
+      const min = state.elapsedMs / 60000;
+      if (min <= 0) return 0;
+      return Math.round(state.totalTyped / min);
+    }
+
+    function computeAcc() {
+      const total = state.correctChars + state.wrongChars;
+      if (total === 0) return "0%";
+      return Math.round((state.correctChars / total) * 100) + "%";
+    }
+
+    function updateStatusBar() {
+      const bar = document.getElementById("statusBar");
+      if (!bar) return;
+      bar.textContent = state.currentLevelIdx < LEVELS.length ? ("LV.0" + (state.currentLevelIdx + 1) + " " + LEVELS[state.currentLevelIdx].name) : "";
     }
 
     function showLevelIntro() {
-      document.getElementById("wordHanzi").textContent = "请选择关卡";
-      document.getElementById("wordPinyin").innerHTML = "";
-      document.getElementById("wordMeaning").innerHTML = '<span class="mean-label">提示</span><span class="mean-val">点击上方关卡卡片开始挑战</span>';
-      document.getElementById("wordAudioBtn").style.display = "none";
-      state.currentTargetRaw = "";
-      state.inputBuffer = "";
-    }
-
-    function showStartHint() {
-      document.getElementById("wordHanzi").textContent = "按 下 任 意 键 开 始";
-      document.getElementById("wordPinyin").innerHTML = "";
-      document.getElementById("wordMeaning").innerHTML = '<span class="mean-label">释义</span><span class="mean-val">准备就绪，等待输入</span>';
-      document.getElementById("wordAudioBtn").style.display = "none";
-    }
-
-    function pickFreeWord() {
-      const idx = Math.floor(Math.random() * FREE_POOL.length);
-      state.currentWord = FREE_POOL[idx];
-      state.currentTargetRaw = FREE_POOL[idx].pinyin;
-      state.inputBuffer = "";
-      state.currentWordErrors = 0;
-      state.segments = [];
-      renderWord();
-    }
-
-    function pickLevelWord() {
-      if (state.wordIndex >= state.levelWords.length) {
-        // 关卡完成
-        onLevelComplete();
-        return;
+      if (state.mode !== "level") return;
+      const intro = document.getElementById("levelIntro");
+      if (!intro) return;
+      const lv = LEVELS[state.currentLevelIdx];
+      if (state.wordIndex === 0) {
+        intro.style.display = "block";
+        intro.innerHTML = '<div class="level-intro-title">LV.0' + (state.currentLevelIdx + 1) + ' · ' + lv.name + '</div>' +
+          '<div class="level-intro-desc">' + lv.desc + ' · 共 ' + lv.words.length + ' 词</div>' +
+          '<div style="font-size:12px;opacity:0.7;margin-top:8px">点击任意位置开始输入 →</div>';
+        setTimeout(function() { intro.style.opacity = "1"; }, 50);
+      } else {
+        intro.style.opacity = "0";
+        setTimeout(function() { intro.style.display = "none"; intro.style.opacity = ""; }, 400);
       }
-      state.currentWord = state.levelWords[state.wordIndex];
-      state.currentTargetRaw = state.levelWords[state.wordIndex].pinyin;
-      state.inputBuffer = "";
-      state.currentWordErrors = 0;
-      state.segments = [];
-      renderWord();
     }
 
-    function resetTraining(showHint) {
-      stopTimer();
-      state.startTime = null;
-      state.elapsedMs = 0;
-      state.correctChars = 0;
-      state.wrongChars = 0;
-      state.completedWords = 0;
-      state.totalTyped = 0;
-      state.inputBuffer = "";
-      state.segments = [];
-      state.isActive = false;
-      state.deadKeyPending = false;
-      state.speedTestRemaining = state.speedTestTotal;
-      state.wordIndex = 0;
-      state.levelWords = [];
-      document.getElementById("statusInd").classList.remove("active");
-      document.getElementById("statusInd").querySelector(".status-text").textContent = "READY";
-      if (showHint !== false) showStartHint();
-      updateStatus();
-    }
-
-    function resetCurrent() {
-      state.inputBuffer = "";
-      state.deadKeyPending = false;
-      if (state.currentTargetRaw) renderWord();
-      else updateStatus();
-      focusInput();
-    }
-
-    // ---------- 关卡渲染与解锁 ----------
-    function renderLevelGrid() {
-      const grid = document.getElementById("levelGrid");
-      const scores = loadScores();
-      const unlocked = getUnlockedLevel();
-      let html = "";
-      LEVELS.forEach(function(lv, i) {
-        const score = scores["level_" + i];
-        const grade = score ? score.grade : null;
-        const locked = i > unlocked;
-        const stats = score
-          ? "最佳 " + score.cpm + " CPM · " + Math.round(score.acc * 100) + "%"
-          : "未挑战";
-        html +=
-          '<div class="level-card' + (locked ? ' locked' : '') + '" data-level="' + i + '">' +
-          '  <div class="level-top">' +
-          '    <div class="level-number">LV.0' + (i + 1) + '</div>' +
-          '    <div class="level-grade' + (grade ? ' has-grade grade-' + grade : '') + '">' + (grade || '—') + '</div>' +
-          '  </div>' +
-          '  <div class="level-title">' + lv.name + '</div>' +
-          '  <div class="level-desc">' + lv.desc + '</div>' +
-          '  <div class="level-stats"><span>' + stats + '</span></div>' +
-          (locked ? '' : '<button class="card-audio-btn" data-level="' + i + '" title="试听本关词汇"><span>🔊</span></button>') +
-          '</div>';
-      });
-      grid.innerHTML = html;
-      grid.querySelectorAll(".level-card").forEach(function(card) {
-        card.addEventListener("click", function(e) {
-          // 点击音频按钮不触发卡片跳转
-          if (e.target.closest(".card-audio-btn")) return;
-          if (card.classList.contains("locked")) return;
-          const lvIdx = parseInt(card.dataset.level);
-          enterLevel(lvIdx);
-        });
-      });
-      grid.querySelectorAll(".card-audio-btn").forEach(function(btn) {
-        btn.addEventListener("click", function(e) {
-          e.stopPropagation();
-          const lvIdx = parseInt(btn.dataset.level);
-          playLevelSample(lvIdx, btn);
-        });
-      });
-    }
-
-    function getUnlockedLevel() {
-      const scores = loadScores();
-      let unlocked = 0;
-      for (let i = 0; i < LEVELS.length; i++) {
-        if (scores["level_" + i] && scores["level_" + i].completed) {
-          unlocked = Math.max(unlocked, i + 1);
-        }
+    function hideLevelIntro() {
+      const intro = document.getElementById("levelIntro");
+      if (intro) {
+        intro.style.opacity = "0";
+        setTimeout(function() {
+          if (intro) intro.style.display = "none";
+        }, 400);
       }
-      return Math.min(unlocked, LEVELS.length - 1);
     }
 
-    function enterLevel(lvIdx) {
-      stopTimer();
-      state.currentLevelIdx = lvIdx;
-      state.levelWords = LEVELS[lvIdx].words.slice();
-      state.wordIndex = 0;
-      state.inputBuffer = "";
-      state.correctChars = 0;
-      state.wrongChars = 0;
-      state.totalTyped = 0;
-      state.completedWords = 0;
-      state.elapsedMs = 0;
-      state.isActive = false;
-      document.getElementById("statusInd").classList.add("active");
-      document.getElementById("statusInd").querySelector(".status-text").textContent = "LEVEL " + (lvIdx + 1);
-      pickLevelWord();
-      focusInput();
-    }
-
-    function onLevelComplete() {
-      stopTimer();
-      const acc = state.totalTyped > 0 ? state.correctChars / state.totalTyped : 0;
-      const minutes = state.elapsedMs / 60000;
-      const cpm = minutes > 0 ? Math.round(state.correctChars / minutes) : 0;
-      const grade = getGrade(cpm, acc);
-      const data = { cpm: cpm, acc: acc, grade: grade, completed: true, duration: state.elapsedMs };
-      saveScore(state.currentLevelIdx, data);
-      showResultModal(cpm, acc, state.completedWords, state.elapsedMs, grade);
-      renderLevelGrid();
+    let educationNoticeShown = false;
+    function showEducationNotice() {
+      if (educationNoticeShown) return;
+      const notice = document.getElementById("educationNotice");
+      if (notice) {
+        notice.style.display = "block";
+        notice.style.opacity = "1";
+        setTimeout(function() {
+          if (notice) {
+            notice.style.opacity = "0";
+            setTimeout(function() {
+              if (notice) notice.style.display = "none";
+            }, 600);
+          }
+        }, 8000);
+      }
+      educationNoticeShown = true;
     }
 
     // ---------- 输入处理 ----------
     function handleKeydown(e) {
+      initAudio();
+      if (e.isComposing || e.keyCode === 229) {
+        e.preventDefault();
+        return;
+      }
+
+      if (state.isComposing && !e.isComposing && e.keyCode !== 229) {
+        state.isComposing = false;
+        isComposing = false;
+      }
+
+      if (e.key === " ") {
+        e.preventDefault();
+        return;
+      }
+
       if (state.isComposing) return;
       if (!state.currentTargetRaw) return;
 
-      // 首次按键启动计时
-      if (!state.isActive) {
-        state.isActive = true;
-        document.getElementById("statusInd").classList.add("active");
-        document.getElementById("statusInd").querySelector(".status-text").textContent = "ACTIVE";
-        startTimer();
-      }
-
-      const key = e.key;
-      const targetLen = getTargetLen();
-      const panel = document.getElementById("practicePanel");
-      const input = document.getElementById("typing-input");
-
-      // Backspace
-      if (key === "Backspace") {
+      if (e.key === "Backspace") {
+        e.preventDefault();
         if (state.inputBuffer.length > 0) {
           state.inputBuffer = state.inputBuffer.slice(0, -1);
-          state.deadKeyPending = false;
+          const input = document.getElementById("typing-input");
           input.value = state.inputBuffer;
-          renderWord();
-          e.preventDefault();
+          updatePinyinHighlight();
         }
         return;
       }
 
-      // 输入完成则忽略
-      if (state.inputBuffer.length >= targetLen) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        if (state.inputBuffer.length === state.currentTargetRaw.length &&
+            normalizeInput(state.inputBuffer) === normalizeInput(state.currentTargetRaw)) {
+          nextWord();
+        }
         return;
       }
 
-      // 处理 Dead 键 (例如 ^ 在某些键盘上)
-      if (key === "Dead") {
-        const expected = getTargetChar(state.inputBuffer.length);
-        if (expected === "^") {
-          // Dead key 触发并期望 ^：等待下一个字符
-          state.deadKeyPending = true;
-          e.preventDefault();
-          playTone("correct"); // 视觉上仍算正确进入 dead 状态
-          // 轻微视觉反馈
+      if (e.key === "^") {
+        e.preventDefault();
+        if (deadKeyPending) {
+          deadKeyPending = false;
+          state.inputBuffer = state.inputBuffer.slice(0, -1) + "^";
+        } else {
+          deadKeyPending = true;
           state.inputBuffer += "^";
-          input.value = state.inputBuffer;
+        }
+        const input = document.getElementById("typing-input");
+        input.value = state.inputBuffer;
+        updatePinyinHighlight();
+        return;
+      }
+
+      if (e.key >= "0" && e.key <= "8") {
+        e.preventDefault();
+        state.inputBuffer += e.key;
+        const input = document.getElementById("typing-input");
+        input.value = state.inputBuffer;
+        updatePinyinHighlight();
+        if (!state.isActive) {
+          state.isActive = true;
+          state.startTime = Date.now();
+          startTimer();
+          hideLevelIntro();
+          const statusIndEl = document.getElementById("statusInd");
+          if (statusIndEl) {
+            statusIndEl.classList.add("active");
+            const txtEl = statusIndEl.querySelector(".status-text");
+            if (txtEl) txtEl.textContent = "TYPING";
+          }
+        }
+        checkCompletion();
+        return;
+      }
+
+      if ((e.key >= "a" && e.key <= "z") || (e.key >= "A" && e.key <= "Z")) {
+        e.preventDefault();
+        const lc = e.key.toLowerCase();
+        state.inputBuffer += lc;
+        const input = document.getElementById("typing-input");
+        input.value = state.inputBuffer;
+        updatePinyinHighlight();
+
+        if (!state.isActive) {
+          state.isActive = true;
+          state.startTime = Date.now();
+          startTimer();
+          hideLevelIntro();
+          const statusIndEl = document.getElementById("statusInd");
+          if (statusIndEl) {
+            statusIndEl.classList.add("active");
+            const txtEl = statusIndEl.querySelector(".status-text");
+            if (txtEl) txtEl.textContent = "TYPING";
+          }
+        }
+
+        const expectedIdx = state.inputBuffer.length - 1;
+        if (expectedIdx < state.currentTargetRaw.length) {
+          const expectedCh = state.currentTargetRaw[expectedIdx].toLowerCase();
+          if (lc === expectedCh) {
+            state.correctChars++;
+            state.totalTyped++;
+            playTone("correct");
+            if (expectedIdx >= state.currentTargetRaw.length - 1) {
+              checkCompletion();
+            }
+          } else {
+            state.wrongChars++;
+            state.currentWordErrors++;
+            showErrorShake();
+            playTone("wrong");
+            const pinyinDisplay = document.getElementById("pinyinDisplay");
+            if (pinyinDisplay) {
+              const chars = pinyinDisplay.querySelectorAll(".pinyin-char");
+              if (chars[expectedIdx]) chars[expectedIdx].classList.add("wrong");
+            }
+            const input = document.getElementById("typing-input");
+            if (input) {
+              input.classList.add("wrong-input");
+              setTimeout(function() { input.classList.remove("wrong-input"); }, 300);
+            }
+          }
+        }
+        updateStatus();
+      }
+    }
+
+    function checkCompletion() {
+      if (state.inputBuffer.length === state.currentTargetRaw.length &&
+          normalizeInput(state.inputBuffer) === normalizeInput(state.currentTargetRaw)) {
+        playTone("complete");
+        burstParticles();
+        if (state.mode === "level") {
+          state.wordIndex++;
+          if (state.wordIndex >= state.levelWords.length) {
+            showResult();
+            return;
+          }
+          state.currentWord = state.levelWords[state.wordIndex];
+          renderWord();
+        } else if (state.mode === "speed") {
+          state.completedWords++;
+          state.currentWord = state.levelWords[Math.floor(Math.random() * state.levelWords.length)];
           renderWord();
         } else {
-          playTone("wrong");
-          flashError();
-          state.wrongChars++;
-        }
-        return;
-      }
-
-      // 忽略非单字符按键
-      if (key.length !== 1) return;
-
-      const expected = getTargetChar(state.inputBuffer.length);
-      const typed = key;
-
-      // 比较
-      if (typed === expected) {
-        // 正确
-        state.inputBuffer += typed;
-        state.correctChars++;
-        state.totalTyped++;
-        playTone("correct");
-        burstParticles();
-        input.value = state.inputBuffer;
-        renderWord();
-
-        // 完成？
-        if (state.inputBuffer.length >= targetLen) {
-          onWordComplete();
-        }
-      } else {
-        // 错误
-        state.totalTyped++;
-        state.wrongChars++;
-        state.currentWordErrors++;
-        playTone("wrong");
-        flashError();
-        // 不追加到缓冲区
-        renderWord();
-      }
-      e.preventDefault();
-    }
-
-    function flashError() {
-      const panel = document.getElementById("practicePanel");
-      panel.classList.remove("shake", "error-flash");
-      void panel.offsetWidth;
-      panel.classList.add("shake", "error-flash");
-      const input = document.getElementById("typing-input");
-      input.classList.remove("wrong-input");
-      void input.offsetWidth;
-      input.classList.add("wrong-input");
-    }
-
-    function onWordComplete() {
-      state.completedWords++;
-      playTone("complete");
-
-      if (state.mode === "level") {
-        state.wordIndex++;
-        // 延迟一下再下一个词
-        setTimeout(function() {
-          pickLevelWord();
-        }, 400);
-      } else if (state.mode === "free") {
-        setTimeout(function() {
           pickFreeWord();
-        }, 400);
-      } else if (state.mode === "speed") {
-        setTimeout(function() {
-          pickFreeWord();
-        }, 300);
+        }
       }
     }
 
-    // ---------- 粒子迸发（正确反馈） ----------
+    function showErrorShake() {
+      const display = document.getElementById("charDisplay");
+      const pinyin = document.getElementById("pinyinDisplay");
+      display.classList.remove("error-shake");
+      pinyin.classList.remove("error-flash");
+      void display.offsetWidth;
+      void pinyin.offsetWidth;
+      display.classList.add("error-shake");
+      pinyin.classList.add("error-flash");
+      setTimeout(function() {
+        display.classList.remove("error-shake");
+        pinyin.classList.remove("error-flash");
+      }, 400);
+    }
+
     function burstParticles() {
       const c = document.getElementById("burstContainer");
-      const rect = document.getElementById("typing-input").getBoundingClientRect();
+      const input = document.getElementById("typing-input");
+      if (!c || !input) return;
+      const rect = input.getBoundingClientRect();
       const panelRect = c.getBoundingClientRect();
       const originX = rect.left + rect.width / 2 - panelRect.left;
       const originY = rect.top - panelRect.top + rect.height / 2;
@@ -2501,58 +2781,270 @@
       }
     }
 
-    // ---------- 结果弹窗 ----------
-    function showResultModal(cpm, acc, words, durationMs, grade) {
-      const modal = document.getElementById("modalOverlay");
-      document.getElementById("modalTime").textContent = fmtTime(durationMs);
-      document.getElementById("modalCpm").textContent = cpm;
-      document.getElementById("modalAcc").textContent = Math.round(acc * 100) + "%";
-      document.getElementById("modalWords").textContent = words;
-      document.getElementById("gradeLetter").textContent = grade;
-      document.getElementById("gradeLabel").textContent = gradeLabel(grade);
-
-      const ring = document.getElementById("gradeRing");
-      ring.className.baseVal = "grade-ring-fg grade-" + grade;
-      const circumference = 398; // 2 * PI * 63 ≈ 395.84
-      const offset = circumference * (1 - acc);
-      ring.style.strokeDashoffset = offset;
-
-      const gc = document.getElementById("gradeCenter");
-      gc.className.baseVal = "grade-center grade-" + grade;
-
-      // 评语
-      let comment = "";
-      if (grade === "S") comment = '"瓯音大师！你的拼写速度与准确度令人惊叹。方言守护从你开始。"';
-      else if (grade === "A") comment = '"优秀表现！继续保持这种节奏，你正在把瓯音刻进指尖。"';
-      else if (grade === "B") comment = '"不错的进展！再多一些练习，你就能把每个音节打得更稳。"';
-      else comment = '"慢慢来，每一个字符都是在与时间赛跑。瓯音值得耐心守护。"';
-      document.getElementById("modalComment").innerHTML = '<span class="quote-mark">"</span>' + comment;
-
-      modal.classList.add("show");
+    // ---------- 训练控制 ----------
+    function startTimer() {
+      stopTimer();
+      state.timerId = setInterval(function() {
+        state.elapsedMs = Date.now() - state.startTime;
+        if (state.mode === "speed") {
+          const elapsed = state.elapsedMs / 1000;
+          state.speedTestRemaining = Math.max(0, state.speedTestTotal - elapsed);
+          if (state.speedTestRemaining <= 0) {
+            showResult();
+            return;
+          }
+        }
+        updateStatus();
+      }, 100);
     }
 
-    function closeModal() {
-      document.getElementById("modalOverlay").classList.remove("show");
-      if (state.mode === "level") {
-        // 允许选择其他关卡
-        renderLevelGrid();
-        showLevelIntro();
+    function stopTimer() {
+      if (state.timerId) {
+        clearInterval(state.timerId);
+        state.timerId = null;
       }
-      focusInput();
+    }
+
+    function resetCurrent() {
+      stopTimer();
+      state.isActive = false;
+      state.startTime = null;
+      state.elapsedMs = 0;
+      state.correctChars = 0;
+      state.wrongChars = 0;
+      state.totalTyped = 0;
+      state.inputBuffer = "";
+      const input = document.getElementById("typing-input");
+      input.value = "";
+      updatePinyinHighlight();
+      renderWord();
+      updateStatus();
+      const statusIndEl = document.getElementById("statusInd");
+      if (statusIndEl) {
+        statusIndEl.classList.remove("active");
+        const txtEl = statusIndEl.querySelector(".status-text");
+        if (txtEl) txtEl.textContent = "READY";
+      }
+    }
+
+    function pickFreeWord() {
+      state.currentWord = FREE_POOL[Math.floor(Math.random() * FREE_POOL.length)];
+      renderWord();
+    }
+
+    function nextWord() {
+      if (state.mode === "level") {
+        if (state.wordIndex < state.levelWords.length) {
+          state.currentWord = state.levelWords[state.wordIndex];
+        }
+        renderWord();
+      } else if (state.mode === "speed") {
+        state.currentWord = state.levelWords[Math.floor(Math.random() * state.levelWords.length)];
+        renderWord();
+      } else {
+        pickFreeWord();
+      }
+      state.inputBuffer = "";
+      const input = document.getElementById("typing-input");
+      input.value = "";
+      updatePinyinHighlight();
+    }
+
+    function setMode(mode) {
+      state.mode = mode;
+      state.isActive = false;
+      state.startTime = null;
+      state.elapsedMs = 0;
+      state.correctChars = 0;
+      state.wrongChars = 0;
+      state.totalTyped = 0;
+      state.completedWords = 0;
+      state.speedTestRemaining = state.speedTestTotal;
+      stopTimer();
+
+      const modeNameEl = document.getElementById("currentModeName");
+      const statusIndEl = document.getElementById("statusInd");
+      if (statusIndEl) {
+        statusIndEl.classList.remove("active");
+        const txtEl = statusIndEl.querySelector(".status-text");
+        if (txtEl) txtEl.textContent = "READY";
+      }
+      if (mode === "free") {
+        state.currentLevelIdx = 0;
+        state.levelWords = FREE_POOL.slice();
+        pickFreeWord();
+        if (modeNameEl) modeNameEl.textContent = "FREE MODE";
+      } else if (mode === "speed") {
+        state.currentLevelIdx = 0;
+        state.levelWords = FREE_POOL.slice(0, 20);
+        state.currentWord = state.levelWords[0];
+        renderWord();
+        if (modeNameEl) modeNameEl.textContent = "SPEED TEST · 60s";
+      }
+      updateStatus();
+    }
+
+    function enterLevel(idx) {
+      state.mode = "level";
+      state.currentLevelIdx = idx;
+      const lv = LEVELS[idx];
+      state.levelWords = lv.words.slice();
+      state.wordIndex = 0;
+      state.isActive = false;
+      state.startTime = null;
+      state.elapsedMs = 0;
+      state.correctChars = 0;
+      state.wrongChars = 0;
+      state.totalTyped = 0;
+      state.completedWords = 0;
+      stopTimer();
+      state.currentWord = state.levelWords[0];
+      renderWord();
+      updateStatus();
+
+      const modeNameEl = document.getElementById("currentModeName");
+      if (modeNameEl) modeNameEl.textContent = "LV.0" + (idx + 1) + " · " + lv.name;
+      const statusIndEl = document.getElementById("statusInd");
+      if (statusIndEl) {
+        statusIndEl.classList.remove("active");
+        const txtEl = statusIndEl.querySelector(".status-text");
+        if (txtEl) txtEl.textContent = "READY";
+      }
+
+      showLevelIntro();
+      showEducationNotice();
+      Router.navigate("practice");
+    }
+
+    function enterFreeMode() {
+      setMode("free");
+      showEducationNotice();
+      Router.navigate("practice");
+    }
+
+    function enterSpeedMode() {
+      setMode("speed");
+      showEducationNotice();
+      Router.navigate("practice");
+    }
+
+    function showResult() {
+      stopTimer();
+      state.isActive = false;
+      const statusIndEl = document.getElementById("statusInd");
+      if (statusIndEl) {
+        statusIndEl.classList.remove("active");
+        const txtEl = statusIndEl.querySelector(".status-text");
+        if (txtEl) txtEl.textContent = "COMPLETED";
+      }
+      const durationMs = state.elapsedMs;
+      const words = state.completedWords || state.wordIndex;
+      const cpm = computeCpm();
+      const totalChars = state.correctChars + state.wrongChars;
+      const acc = totalChars > 0 ? state.correctChars / totalChars : 0;
+      const grade = getGrade(cpm, acc);
+
+      if (state.mode === "level") {
+        saveScore(state.currentLevelIdx, {
+          cpm: cpm,
+          acc: acc,
+          grade: grade,
+          words: words,
+          duration: durationMs,
+          date: Date.now()
+        });
+      }
+
+      const title = document.getElementById("resultTitle");
+      const subtitle = document.getElementById("resultSubtitle");
+      if (state.mode === "level") {
+        title.textContent = LEVELS[state.currentLevelIdx].name;
+        subtitle.textContent = "关卡挑战 · LV.0" + (state.currentLevelIdx + 1);
+      } else if (state.mode === "speed") {
+        title.textContent = "速度测试";
+        subtitle.textContent = "60秒极限挑战";
+      } else {
+        title.textContent = "自由练习";
+        subtitle.textContent = "Free Practice";
+      }
+
+      document.getElementById("resultTime").textContent = fmtTime(durationMs);
+      document.getElementById("resultCpm").textContent = cpm;
+      document.getElementById("resultAcc").textContent = Math.round(acc * 100) + "%";
+      document.getElementById("resultWords").textContent = words;
+      document.getElementById("resultGrade").textContent = grade;
+      document.getElementById("resultGradeLabel").textContent = gradeLabel(grade);
+      document.getElementById("resultLevelInfo").textContent =
+        state.mode === "level" ? ("LV.0" + (state.currentLevelIdx + 1) + " " + LEVELS[state.currentLevelIdx].name) :
+        (state.mode === "speed" ? "速度测试" : "自由练习");
+
+      const gradeRing = document.getElementById("gradeRing");
+      if (gradeRing) {
+        gradeRing.className.baseVal = "grade-ring-fg grade-" + grade;
+        const circumference = 398;
+        const offset = circumference * (1 - acc);
+        gradeRing.style.strokeDashoffset = offset;
+      }
+      const gradeCenter = document.getElementById("gradeCenter");
+      if (gradeCenter) {
+        gradeCenter.className.baseVal = "grade-center grade-" + grade;
+      }
+
+      let comment = "";
+      if (grade === "S") comment = "瓯音大师！你的拼写速度与准确度令人惊叹。方言守护从你开始。";
+      else if (grade === "A") comment = "优秀表现！继续保持这种节奏，你正在把瓯音刻进指尖。";
+      else if (grade === "B") comment = "不错的进展！再多一些练习，你就能把每个音节打得更稳。";
+      else comment = "慢慢来，每一个字符都是在与时间赛跑。瓯音值得耐心守护。";
+      document.getElementById("resultComment").textContent = comment;
+
+      Router.navigate("result");
+    }
+
+    function animateGradeRing() {
+      const ring = document.getElementById("gradeRing");
+      if (!ring) return;
+      const target = ring.style.strokeDashoffset;
+      ring.style.strokeDashoffset = "398";
+      ring.animate(
+        [{ strokeDashoffset: "398" }, { strokeDashoffset: target || "0" }],
+        { duration: 1200, easing: "cubic-bezier(0.34, 1.56, 0.64, 1)", fill: "forwards" }
+      );
     }
 
     function shareResult() {
-      const cpm = parseInt(document.getElementById("modalCpm").textContent);
-      const acc = document.getElementById("modalAcc").textContent;
-      const letter = document.getElementById("gradeLetter").textContent;
-      const txt = "我在「瓯键 OUJIAN」温州话打字系统中获得 " + letter + " 评级，CPM " + cpm + "，正确率 " + acc + "！";
-      if (navigator.clipboard) {
+      const cpm = document.getElementById("resultCpm").textContent;
+      const acc = document.getElementById("resultAcc").textContent;
+      const letter = document.getElementById("resultGrade").textContent;
+      const title = document.getElementById("resultTitle").textContent;
+      const duration = document.getElementById("resultTime").textContent;
+      const txt = "【瓯键 OUJIAN】我在「" + title + "」获得 " + letter + " 级！CPM: " + cpm + " | 正确率: " + acc + " | 用时: " + duration + " 🏆 #瓯键 #温州话拼音";
+
+      const btn = document.getElementById("shareBtn");
+      const originalText = btn ? btn.textContent : "";
+
+      if (navigator.clipboard && window.isSecureContext) {
         navigator.clipboard.writeText(txt).then(function() {
-          alert("成绩已复制到剪贴板！\n\n" + txt);
-        }, function() { alert(txt); });
+          if (btn) {
+            btn.textContent = "✅ 已复制";
+            setTimeout(function() { btn.textContent = originalText; }, 2000);
+          }
+        }, function() {
+          fallbackPrompt(txt);
+        });
       } else {
-        alert(txt);
+        fallbackPrompt(txt);
       }
+    }
+
+    function fallbackPrompt(txt) {
+      prompt("请手动复制以下内容：", txt);
+    }
+
+    function toggleSound() {
+      state.soundEnabled = !state.soundEnabled;
+      const btn = document.getElementById("soundBtn");
+      if (btn) btn.textContent = "♪ 音效: " + (state.soundEnabled ? "开" : "关");
+      if (state.soundEnabled) initAudio();
     }
 
     function showAllScores() {
@@ -2573,59 +3065,64 @@
       alert(msg);
     }
 
-    function toggleSound() {
-      state.soundEnabled = !state.soundEnabled;
-      document.getElementById("soundBtn").textContent = "音效: " + (state.soundEnabled ? "开" : "关");
-      if (state.soundEnabled) initAudio();
+    function continuePractice() {
+      if (state.mode === "level") {
+        Router.navigate("levels");
+      } else {
+        Router.navigate("modes");
+      }
     }
 
     // ---------- 事件绑定 ----------
     function bindEvents() {
-      // 模式切换
-      document.querySelectorAll(".mode-tab").forEach(function(btn) {
-        btn.addEventListener("click", function() {
-          setMode(btn.dataset.mode);
-        });
-      });
-
-      // 参考面板展开
-      const refHeader = document.getElementById("refHeader");
-      const refContent = document.getElementById("refContent");
-      refHeader.addEventListener("click", function() {
-        refContent.classList.toggle("open");
-        refHeader.classList.toggle("open");
-      });
-
-      // 输入事件
       const input = document.getElementById("typing-input");
-      input.addEventListener("keydown", handleKeydown);
-      input.addEventListener("compositionstart", function() { state.isComposing = true; });
-      input.addEventListener("compositionend", function() { state.isComposing = false; });
-      input.addEventListener("input", function(e) {
-        // 防止粘贴/拖放等修改
-        if (input.value !== state.inputBuffer) {
-          input.value = state.inputBuffer;
-        }
-      });
+      if (input) {
+        input.addEventListener("keydown", handleKeydown);
+        input.addEventListener("compositionstart", function() {
+          isComposing = true;
+          state.isComposing = true;
+          const hint = document.getElementById("imeHint");
+          if (hint) hint.style.display = "block";
+        });
+        input.addEventListener("compositionend", function(e) {
+          isComposing = false;
+          state.isComposing = false;
+          const hint = document.getElementById("imeHint");
+          if (hint) hint.style.display = "none";
+          e.target.value = state.inputBuffer || "";
+          renderWord();
+        });
+        input.addEventListener("input", function(e) {
+          if (isComposing) return;
+          if (!/^[a-zA-Z^1-8]*$/.test(e.target.value)) {
+            e.target.value = state.inputBuffer || "";
+          }
+        });
+        input.addEventListener("blur", function() {
+          isComposing = false;
+          state.isComposing = false;
+          deadKeyPending = false;
+        });
+      }
 
-      // 点击面板聚焦输入
-      document.getElementById("practicePanel").addEventListener("click", function(e) {
-        if (e.target.id !== "typing-input") focusInput();
-      });
+      const practicePanel = document.getElementById("practicePanel");
+      if (practicePanel) {
+        practicePanel.addEventListener("click", function(e) {
+          if (e.target.id !== "typing-input" && e.target.tagName !== "BUTTON") {
+            focusInput();
+          }
+        });
+      }
 
-      // Hero CTA
-      const cta = document.getElementById("heroCta");
-      if (cta) cta.addEventListener("click", function(e) {
-        // 滚动后自动聚焦输入
-        setTimeout(function() { focusInput(); }, 1200);
-      });
     }
 
     function focusInput() {
       const input = document.getElementById("typing-input");
       if (input) {
         input.focus();
-        // 光标移到末尾
+        isComposing = false;
+        state.isComposing = false;
+        deadKeyPending = false;
         try {
           const len = input.value.length;
           input.setSelectionRange(len, len);
@@ -2633,41 +3130,39 @@
       }
     }
 
-    // ---------- 渲染辅助网格数据 ----------
-    function populateReferenceGrids() {
-      const sm = document.getElementById("shengmuGrid");
-      sm.innerHTML = SHENGMU.map(function(s) {
-        return '<div class="ref-shengmu-item"><span class="sm-initial">' + s.i + '</span><span class="sm-char">' + s.c + '</span></div>';
-      }).join("");
-
-      const ym = document.getElementById("yunmuGrid");
-      ym.innerHTML = YUNMU.map(function(y) {
-        return '<div class="ref-yunmu-item"><span class="sm-initial">' + y.i + '</span><span class="sm-char">' + y.c + '</span></div>';
-      }).join("");
-    }
-
-    // ---------- 启动 ----------
+    // ---------- 启动流程 ----------
     window.addEventListener("DOMContentLoaded", function() {
       initParticles();
       initAudio();
-      bindEvents();
+      populateToneTable();
       populateReferenceGrids();
-      // 初始化自由练习词条（但不启动计时）
+      bindEvents();
       pickFreeWord();
       state.isActive = false;
       stopTimer();
       state.elapsedMs = 0;
       updateStatus();
-      renderLevelGrid();
-      showLevelIntro();
+
+      setTimeout(function() {
+        Router.navigate("home");
+      }, 1500);
     });
 
-    // 暴露给 onclick 使用
-    window.resetCurrent = resetCurrent;
+    // ---------- 暴露给 HTML 使用 ----------
+    window.Router = Router;
+    window.enterLevel = enterLevel;
+    window.enterFreeMode = enterFreeMode;
+    window.enterSpeedMode = enterSpeedMode;
+    window.navigateTo = function(v) { Router.navigate(v); };
+    window.routerBack = function() { Router.back(); };
+    window.continuePractice = continuePractice;
+    window.shareResult = shareResult;
+    window.showResult = showResult;
     window.toggleSound = toggleSound;
     window.showAllScores = showAllScores;
-    window.closeModal = closeModal;
-    window.shareResult = shareResult;
+    window.resetCurrent = resetCurrent;
+    window.playWordAudio = playWordAudio;
+    window.playLevelSample = playLevelSample;
     </script>
   </body>
 </html>
