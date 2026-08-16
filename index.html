@@ -78,21 +78,34 @@
 
       /* View Transitions API 动画 */
       ::view-transition-old(root) {
-        animation: vt-out 240ms cubic-bezier(0.4, 0, 0.2, 1) both;
+        animation: vt-forward-out 240ms cubic-bezier(0.4, 0, 0.2, 1) both;
       }
       ::view-transition-new(root) {
-        animation: vt-in 280ms cubic-bezier(0.4, 0, 0.2, 1) both;
+        animation: vt-forward-in 280ms cubic-bezier(0.4, 0, 0.2, 1) both;
       }
-      @keyframes vt-out {
+      @keyframes vt-forward-out {
         to { opacity: 0; transform: scale(0.98) translateY(-8px); }
       }
-      @keyframes vt-in {
+      @keyframes vt-forward-in {
         from { opacity: 0; transform: scale(1.02) translateY(8px); }
       }
-
+      .back-transition::view-transition-old(root) {
+        animation: vt-back-out 240ms cubic-bezier(0.4, 0, 0.2, 1) both;
+      }
+      .back-transition::view-transition-new(root) {
+        animation: vt-back-in 280ms cubic-bezier(0.4, 0, 0.2, 1) both;
+      }
+      @keyframes vt-back-out {
+        to { opacity: 0; transform: scale(1.02) translateY(8px); }
+      }
+      @keyframes vt-back-in {
+        from { opacity: 0; transform: scale(0.98) translateY(-8px); }
+      }
       @media (prefers-reduced-motion: reduce) {
         ::view-transition-old(root),
         ::view-transition-new(root) { animation-duration: 1ms; }
+        .back-transition::view-transition-old(root),
+        .back-transition::view-transition-new(root) { animation-duration: 1ms; }
       }
 
       /* 视图内部元素级联入场 */
@@ -581,12 +594,120 @@
         border-top: 1px solid var(--border);
       }
 
+      .level-card {
+        position: relative;
+      }
+      .level-card .level-card-title {
+        display: block;
+        font-family: "Noto Serif SC", serif;
+        font-weight: 700;
+        font-size: 22px;
+        color: var(--text-0);
+        letter-spacing: 0.05em;
+        margin-bottom: 6px;
+      }
+      .level-card .level-card-desc {
+        font-size: 13px;
+        color: var(--text-2);
+        margin-bottom: 14px;
+      }
+      .level-card .level-card-meta {
+        display: flex;
+        justify-content: space-between;
+        font-family: "Share Tech Mono", monospace;
+        font-size: 11px;
+        color: var(--text-3);
+        padding-top: 12px;
+        border-top: 1px solid var(--border);
+      }
+      .level-card .level-card-status {
+        margin-top: 10px;
+        font-family: "Share Tech Mono", monospace;
+        font-size: 11px;
+        color: var(--text-3);
+        letter-spacing: 1px;
+      }
+      .level-card .level-card-accent {
+        position: absolute;
+        top: 0; left: 0;
+        width: 3px; height: 100%;
+        background: linear-gradient(180deg, var(--primary), transparent);
+        opacity: 0.6;
+      }
+      .level-card .level-card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 8px;
+      }
+
+      .level-card-detail {
+        position: absolute;
+        inset: 0;
+        background: rgba(10, 12, 16, 0.96);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        padding: 24px 22px;
+        opacity: 0;
+        transform: translateY(8px);
+        transition: opacity 0.25s ease, transform 0.25s ease;
+        pointer-events: none;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 10px;
+        z-index: 2;
+      }
+      .level-card:hover .level-card-detail,
+      .level-card.show-detail .level-card-detail {
+        opacity: 1;
+        transform: translateY(0);
+        pointer-events: auto;
+      }
+      .level-card-detail .detail-title {
+        font-family: "Noto Serif SC", serif;
+        font-weight: 700;
+        font-size: 20px;
+        color: var(--primary);
+        letter-spacing: 0.08em;
+      }
+      .level-card-detail .detail-desc {
+        font-size: 13px;
+        color: var(--text-1);
+        line-height: 1.7;
+      }
+      .level-card-detail .detail-words {
+        font-family: "Share Tech Mono", monospace;
+        font-size: 11px;
+        color: var(--text-3);
+        letter-spacing: 2px;
+        padding: 8px 12px;
+        background: var(--bg-2);
+        border: 1px solid var(--border);
+      }
+      .level-card-detail .detail-hint {
+        margin-top: 8px;
+        font-family: "Share Tech Mono", monospace;
+        font-size: 11px;
+        color: var(--primary);
+        letter-spacing: 2px;
+        text-align: center;
+        opacity: 0.8;
+      }
+      .level-card-detail .detail-best {
+        font-family: "Share Tech Mono", monospace;
+        font-size: 12px;
+        color: var(--gold);
+        letter-spacing: 1px;
+      }
+
       .level-card.locked { opacity: 0.4; cursor: not-allowed; }
       .level-card.locked:hover { transform: none; border-color: var(--border); box-shadow: none; clip-path: var(--clip); }
       .level-card.locked::after {
         content: "🔒";
         position: absolute; top: 20px; right: 20px; font-size: 14px;
       }
+      .level-card.locked .level-card-detail { display: none; }
 
       .level-card .card-audio-btn {
         position: absolute;
@@ -849,50 +970,77 @@
 
       .input-zone { margin-top: 24px; position: relative; }
       .input-zone::before {
-        content: "▶";
+        content: "";
         position: absolute;
         left: 20px; top: 50%;
         transform: translateY(-50%);
         color: var(--primary);
         font-family: "Share Tech Mono", monospace;
         font-size: 16px;
-        animation: inputBlink 1s step-end infinite;
+        pointer-events: none;
       }
-      @keyframes inputBlink { 0%,100%{opacity:1;} 50%{opacity:0;} }
 
       #typing-input {
+        position: absolute;
+        opacity: 0;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        border: none;
+        outline: none;
+        pointer-events: none;
+        background: transparent;
+        color: transparent;
+      }
+
+      .fake-input {
         width: 100%;
-        padding: 18px 20px 18px 44px;
+        min-height: 64px;
+        padding: 18px 22px;
         background: var(--bg-0);
         border: 1px solid var(--border);
-        clip-path: var(--clip);
-        color: var(--text-0);
-        font-family: "Share Tech Mono", monospace;
+        clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+        font-family: "Share Tech Mono", "Courier New", monospace;
         font-size: 22px;
         letter-spacing: 2px;
-        text-align: left;
-        transition: all 0.3s;
-        caret-color: var(--primary);
+        color: var(--text-0);
+        display: flex;
+        align-items: center;
+        cursor: text;
+        transition: border-color 0.3s, box-shadow 0.3s;
+        word-break: break-all;
+        user-select: none;
       }
-      #typing-input:focus {
-        outline: none;
+      .fake-input.focused {
         border-color: var(--primary);
         box-shadow: 0 0 0 1px var(--primary), 0 0 30px rgba(232,133,61,0.15);
       }
-      #typing-input.wrong-input {
+      .fake-input.wrong {
         border-color: var(--error);
         box-shadow: 0 0 0 1px var(--error);
         animation: inputShake 0.3s ease;
       }
-      @keyframes inputShake {
-        0%,100% { transform: translateX(0); }
-        25% { transform: translateX(-4px); }
-        75% { transform: translateX(4px); }
+      .fake-cursor {
+        color: var(--primary);
+        animation: inputBlink 1s step-end infinite;
+        margin-right: 2px;
+        font-weight: bold;
       }
-      #typing-input::placeholder {
+      .fake-typed { color: var(--success); }
+      .fake-typed:empty::before {
+        content: attr(data-placeholder);
         color: var(--text-3);
         font-size: 14px;
         letter-spacing: 2px;
+        font-family: "Noto Sans SC", sans-serif;
+      }
+      @keyframes inputBlink { 0%,100%{opacity:1;} 50%{opacity:0;} }
+      @keyframes inputShake {
+        0%,100% { transform: translateX(0); }
+        20% { transform: translateX(-6px); }
+        40% { transform: translateX(6px); }
+        60% { transform: translateX(-4px); }
+        80% { transform: translateX(4px); }
       }
 
       .control-bar { display: flex; gap: 12px; margin-top: 20px; justify-content: center; flex-wrap: wrap; }
@@ -1315,6 +1463,19 @@
         .grade-ring-wrap { width: 120px; height: 120px; }
         .grade-center .grade-letter { font-size: 48px; }
       }
+      @media (hover: none) {
+        .level-card:hover {
+          border-color: var(--border);
+          clip-path: var(--clip);
+          transform: none;
+          box-shadow: none;
+        }
+        .level-card:hover::before { left: -100%; }
+        .level-card.show-detail {
+          border-color: var(--primary);
+          clip-path: var(--clip-hover);
+        }
+      }
 
       /* ============ 拼音字符渲染（模块化视图） ============ */
       .pinyin-char {
@@ -1423,7 +1584,7 @@
     <canvas id="particleCanvas"></canvas>
 
     <div class="hud-corner tl">
-      <div class="hud-line"><span class="label">SYS</span><span class="val">OUJIAN//V1.0</span></div>
+      <div class="hud-line"><span class="label">SYS</span><span class="val">OUJIAN//V1.3</span></div>
       <div class="hud-line"><span class="label">MODE</span><span class="val">STANDBY</span></div>
     </div>
     <div class="hud-corner br">
@@ -1437,7 +1598,7 @@
     <div class="corner-deco br"></div>
 
     <nav>
-      <div class="nav-brand" onclick="Router.navigate('home')">
+      <div class="nav-brand" onclick="Router.goHome()">
         <div class="brand-icon">瓯</div>
         <div class="brand-text"><span>OUJIAN</span> · 瓯键</div>
       </div>
@@ -1456,7 +1617,7 @@
         <div class="loader-logo">瓯 键</div>
         <div class="loader-sub">WENZHOU DIALECT TYPING SYSTEM</div>
         <div class="loader-progress"><div class="loader-progress-fill"></div></div>
-        <div class="loader-version">v1.0 · LOADING MODULES...</div>
+        <div class="loader-version">v1.3 · LOADING MODULES...</div>
       </section>
 
       <!-- ========== 首页 ========== -->
@@ -1595,8 +1756,10 @@
                 autocomplete="off"
                 autocapitalize="off"
                 spellcheck="false"
-                placeholder="在此输入拼音，空格确认"
               />
+              <div class="fake-input" id="fakeInput">
+                <span class="fake-cursor">▍</span><span class="fake-typed" id="fakeTyped" data-placeholder="在此输入拼音，字母+数字+^"></span>
+              </div>
               <div class="burst-container" id="burstContainer"></div>
             </div>
 
@@ -1946,101 +2109,153 @@
 
     // ---------- 路由系统 ----------
     const VIEW_NAMES = {
-      loader: "INITIALIZING...",
-      home: "首 页",
-      modes: "模 式 选 择",
-      levels: "关 卡 选 择",
-      practice: "打 字 练 习",
-      result: "成 绩 结 算",
-      reference: "拼 音 速 查",
-      about: "关 于 指 引"
+      loader: "加载中",
+      home: "瓯键 OUJIAN",
+      modes: "模式选择",
+      levels: "关卡选择",
+      practice: "打字练习",
+      result: "成绩结算",
+      reference: "拼音速查",
+      about: "关于"
     };
+
+    let historyStack = ['home'];
 
     const Router = {
       current: "loader",
       isTransitioning: false,
-      history: [],
 
-      navigate(toView) {
+      navigate(toView, direction) {
         if (this.isTransitioning) return;
+        if (toView === this.current) return;
         const oldView = document.getElementById("view-" + this.current);
         const newView = document.getElementById("view-" + toView);
         if (!newView) return;
-
         this.isTransitioning = true;
+        const dir = direction || "forward";
 
-        const doShow = () => {
+        const doSwap = () => {
           if (oldView) oldView.classList.remove("active");
           newView.classList.add("active");
-          if (this.current !== "loader") {
-            this.history.push(this.current);
-          }
           this.current = toView;
-          this.updateNav(toView);
+          historyStack.push(toView);
+          this.updateNav();
           this.isTransitioning = false;
           window.scrollTo(0, 0);
-
           if (toView === "practice") {
-            setTimeout(() => {
-              const input = document.getElementById("typing-input");
-              if (input) input.focus();
-            }, 300);
+            setTimeout(function() { const i = document.getElementById("typing-input"); if (i) i.focus(); }, 320);
           }
-          if (toView === "result") {
-            setTimeout(() => animateGradeRing(), 400);
-          }
-          if (toView === "levels") {
-            renderLevelGrid();
-          }
-          if (toView === "reference") {
-            populateToneTable();
-            populateReferenceGrids();
-          }
+          if (toView === "levels") renderLevelGrid();
+          if (toView === "reference") { populateToneTable(); populateReferenceGrids(); }
+          if (toView === "result") setTimeout(function() { animateGradeRing(); }, 420);
         };
 
         if (document.startViewTransition) {
-          document.startViewTransition(doShow);
+          if (dir === "backward") {
+            document.documentElement.classList.add("back-transition");
+            const vt = document.startViewTransition(doSwap);
+            vt.finished.finally(function() { document.documentElement.classList.remove("back-transition"); });
+          } else {
+            document.startViewTransition(doSwap);
+          }
         } else {
           if (oldView) {
-            oldView.animate(
-              [{ opacity: 1, transform: "scale(1) translateY(0)" }, { opacity: 0, transform: "scale(0.98) translateY(-8px)" }],
-              { duration: 200, easing: "ease-in", fill: "forwards" }
-            ).finished.then(() => {
-              doShow();
-              newView.animate(
-                [{ opacity: 0, transform: "scale(1.02) translateY(8px)" }, { opacity: 1, transform: "scale(1) translateY(0)" }],
-                { duration: 260, easing: "ease-out", fill: "both" }
-              );
-            });
+            oldView.animate([{opacity:1},{opacity:0}], {duration:180, easing:"ease-in", fill:"forwards"})
+              .finished.then(function() {
+                doSwap();
+                newView.animate(
+                  dir === "backward"
+                    ? [{opacity:0, transform:"scale(0.98)"},{opacity:1, transform:"scale(1)"}]
+                    : [{opacity:0, transform:"translateY(12px)"},{opacity:1, transform:"translateY(0)"}],
+                  {duration:220, easing:"ease-out", fill:"both"}
+                );
+              });
           } else {
-            doShow();
-            newView.animate(
-              [{ opacity: 0, transform: "translateY(12px)" }, { opacity: 1, transform: "translateY(0)" }],
-              { duration: 300, easing: "ease-out", fill: "both" }
-            );
+            doSwap();
+            newView.animate([{opacity:0, transform:"translateY(12px)"},{opacity:1, transform:"translateY(0)"}],
+              {duration:300, easing:"ease-out", fill:"both"});
           }
         }
       },
 
       back() {
-        if (this.history.length <= 1) {
-          this.navigate("home");
-          return;
+        historyStack.pop();
+        let targetView;
+        if (historyStack.length > 1) {
+          targetView = historyStack[historyStack.length - 1];
+        } else {
+          targetView = 'home';
         }
-        this.history.pop();
-        const prev = this.history[this.history.length - 1];
-        this.navigate(prev);
+        const oldView = document.getElementById("view-" + this.current);
+        const newView = document.getElementById("view-" + targetView);
+        if (!newView) return;
+        this.isTransitioning = true;
+
+        const doSwap = () => {
+          if (oldView) oldView.classList.remove("active");
+          newView.classList.add("active");
+          this.current = targetView;
+          this.updateNav();
+          this.isTransitioning = false;
+          window.scrollTo(0, 0);
+        };
+
+        if (document.startViewTransition) {
+          document.documentElement.classList.add("back-transition");
+          const vt = document.startViewTransition(doSwap);
+          vt.finished.finally(function() { document.documentElement.classList.remove("back-transition"); });
+        } else {
+          if (oldView) {
+            oldView.animate([{opacity:1},{opacity:0}], {duration:180, easing:"ease-out", fill:"forwards"})
+              .finished.then(function() {
+                doSwap();
+                newView.animate([{opacity:0, transform:"scale(0.98)"},{opacity:1, transform:"scale(1)"}],
+                  {duration:220, easing:"ease-out", fill:"both"});
+              });
+          }
+        }
       },
 
-      updateNav(viewName) {
+      updateNav() {
         const center = document.getElementById("navCenter");
         const backBtn = document.getElementById("navBackBtn");
-        if (center) center.textContent = VIEW_NAMES[viewName] || viewName.toUpperCase();
+        if (center) center.textContent = VIEW_NAMES[this.current] || this.current.toUpperCase();
+        if (backBtn) {
+          if (historyStack.length > 1) backBtn.classList.add("show");
+          else backBtn.classList.remove("show");
+        }
+      },
 
-        if (viewName === "home" || viewName === "loader") {
-          if (backBtn) backBtn.classList.remove("show");
+      goHome() {
+        if (this.current === "home") return;
+        const oldView = document.getElementById("view-" + this.current);
+        const newView = document.getElementById("view-home");
+        if (!newView) return;
+        this.isTransitioning = true;
+        historyStack = ['home'];
+        this.current = "home";
+
+        const doSwap = () => {
+          if (oldView) oldView.classList.remove("active");
+          newView.classList.add("active");
+          this.updateNav();
+          this.isTransitioning = false;
+          window.scrollTo(0, 0);
+        };
+
+        if (document.startViewTransition) {
+          document.documentElement.classList.add("back-transition");
+          const vt = document.startViewTransition(doSwap);
+          vt.finished.finally(function() { document.documentElement.classList.remove("back-transition"); });
         } else {
-          if (backBtn) backBtn.classList.add("show");
+          if (oldView) {
+            oldView.animate([{opacity:1},{opacity:0}], {duration:180, easing:"ease-out", fill:"forwards"})
+              .finished.then(function() {
+                doSwap();
+                newView.animate([{opacity:0, transform:"scale(0.98)"},{opacity:1, transform:"scale(1)"}],
+                  {duration:220, easing:"ease-out", fill:"both"});
+              });
+          }
         }
       }
     };
@@ -2392,29 +2607,74 @@
       if (!grid) return;
       const scores = loadScores();
       const unlockedIdx = getHighestUnlockedIdx();
+      const isTouch = window.matchMedia("(hover: none)").matches;
+
       grid.innerHTML = LEVELS.map(function(lv, i) {
         const locked = i > unlockedIdx;
         const s = scores["level_" + i];
-        const badge = s ? '<span class="level-badge grade-' + s.grade + '">' + s.grade + '</span>' : '';
         const title = locked ? "LEVEL LOCKED" : (s ? "BEST: " + s.grade + "级" : "NOT STARTED");
-        const onclick = locked ? '' : 'onclick="enterLevel(' + i + ')"';
-        const audioclick = locked ? '' : 'onclick="playLevelSample(' + i + ', this); event.stopPropagation();"';
-        return '<div class="level-card' + (locked ? ' locked' : '') + '" ' + onclick + '>' +
+        const bestLine = s ? '<div class="detail-best">最佳成绩：' + s.grade + '级 · ' + s.cpm + ' CPM · ' + Math.round(s.acc * 100) + '%</div>' : '';
+        const hintText = locked ? "" : (isTouch ? "双击进入" : "点击进入");
+        return '<div class="level-card' + (locked ? ' locked' : '') + '" data-level="' + i + '">' +
           '<div class="level-card-accent"></div>' +
           '<div class="level-card-header">' +
             '<span class="level-card-title">LV.0' + (i + 1) + ' ' + lv.name + '</span>' +
-            '<button class="card-audio-btn" ' + audioclick + ' title="听示例">▶</button>' +
+            '<button class="card-audio-btn" ' + (locked ? '' : 'onclick="playLevelSample(' + i + ', this); event.stopPropagation();"') + ' title="听示例">▶</button>' +
           '</div>' +
           '<div class="level-card-desc">' + lv.desc + '</div>' +
           '<div class="level-card-meta">' +
             (locked ? '<span class="level-lock">🔒</span>' : (s ? 'BEST: ' + s.grade + '级' : 'NOT STARTED')) +
             '<span>' + lv.words.length + ' WORDS</span>' +
           '</div>' +
-          badge +
           '<div class="level-card-status">' + title + '</div>' +
+          (locked ? '' :
+          '<div class="level-card-detail">' +
+            '<div class="detail-title">LV.0' + (i + 1) + ' · ' + lv.name + '</div>' +
+            '<div class="detail-desc">' + lv.desc + '</div>' +
+            '<div class="detail-words">共 ' + lv.words.length + ' 词 · 点击卡片外部可关闭</div>' +
+            bestLine +
+            '<div class="detail-hint">' + hintText + '</div>' +
+          '</div>') +
         '</div>';
       }).join("");
+
+      // Detail overlay interaction: click to toggle detail, double-click to enter
+      const hasHover = !window.matchMedia("(hover: none)").matches;
+      grid.querySelectorAll('.level-card:not(.locked)').forEach(function(card) {
+        let clickTimer = null;
+        card.addEventListener('click', function(e) {
+          e.stopPropagation();
+          if (hasHover) {
+            // Desktop: hover already shows detail, single click enters
+            enterLevel(parseInt(card.dataset.level));
+            return;
+          }
+          // Touch: first tap shows detail, second tap (within 260ms) enters
+          if (clickTimer) {
+            clearTimeout(clickTimer);
+            clickTimer = null;
+            enterLevel(parseInt(card.dataset.level));
+          } else {
+            clickTimer = setTimeout(function() {
+              clickTimer = null;
+              document.querySelectorAll('.level-card.show-detail').forEach(function(c) {
+                if (c !== card) c.classList.remove('show-detail');
+              });
+              card.classList.toggle('show-detail');
+            }, 260);
+          }
+        });
+      });
     }
+
+    // Close detail overlay when clicking outside any level card
+    document.addEventListener('click', function(e) {
+      if (!e.target.closest('.level-card')) {
+        document.querySelectorAll('.level-card.show-detail').forEach(function(c) {
+          c.classList.remove('show-detail');
+        });
+      }
+    });
 
     function getHighestUnlockedIdx() {
       const scores = loadScores();
@@ -2432,8 +2692,7 @@
       state.segments = buildSegments(word.pinyin);
       state.inputBuffer = "";
 
-      const input = document.getElementById("typing-input");
-      input.value = "";
+      syncFakeInput();
 
       const charDisplay = document.getElementById("charDisplay");
       charDisplay.textContent = word.char;
@@ -2476,10 +2735,8 @@
 
     function updatePinyinHighlight() {
       const pinyinDisplay = document.getElementById("pinyinDisplay");
-      const input = document.getElementById("typing-input");
-      const val = input.value;
+      const cursorIdx = state.inputBuffer.length;
       const chars = pinyinDisplay.querySelectorAll(".pinyin-char");
-      const cursorIdx = val.length;
       for (let i = 0; i < chars.length; i++) {
         const ch = chars[i];
         ch.classList.remove("current", "typed", "wrong");
@@ -2597,8 +2854,25 @@
         isComposing = false;
       }
 
-      if (e.key === " ") {
+      if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Tab'].includes(e.key)) {
         e.preventDefault();
+        return;
+      }
+
+      if (e.key === "Escape" || e.key === "Shift" ||
+          e.key === "Control" || e.key === "Alt" || e.key === "Meta") {
+        return;
+      }
+
+      if (e.key === "Dead") {
+        deadKeyPending = true;
+        e.preventDefault();
+        return;
+      }
+
+      const isTypable = (e.key >= "a" && e.key <= "z") || (e.key >= "A" && e.key <= "Z") ||
+                        (e.key >= "0" && e.key <= "8") || e.key === " ";
+      if (!isTypable && e.key !== "Backspace" && e.key !== "Enter") {
         return;
       }
 
@@ -2609,8 +2883,7 @@
         e.preventDefault();
         if (state.inputBuffer.length > 0) {
           state.inputBuffer = state.inputBuffer.slice(0, -1);
-          const input = document.getElementById("typing-input");
-          input.value = state.inputBuffer;
+          syncFakeInput();
           updatePinyinHighlight();
         }
         return;
@@ -2625,26 +2898,30 @@
         return;
       }
 
-      if (e.key === "^") {
-        e.preventDefault();
-        if (deadKeyPending) {
-          deadKeyPending = false;
-          state.inputBuffer = state.inputBuffer.slice(0, -1) + "^";
-        } else {
-          deadKeyPending = true;
-          state.inputBuffer += "^";
-        }
-        const input = document.getElementById("typing-input");
-        input.value = state.inputBuffer;
+      while (state.inputBuffer.length < state.currentTargetRaw.length) {
+        const nextCh = state.currentTargetRaw[state.inputBuffer.length];
+        if (/[a-zA-Z0-9]/.test(nextCh)) break;
+        state.inputBuffer += nextCh;
+        syncFakeInput();
         updatePinyinHighlight();
+      }
+
+      if (e.key === " ") {
+        e.preventDefault();
+        checkCompletion();
+        return;
+      }
+
+      if (state.inputBuffer.length === state.currentTargetRaw.length &&
+          normalizeInput(state.inputBuffer) === normalizeInput(state.currentTargetRaw)) {
+        checkCompletion();
         return;
       }
 
       if (e.key >= "0" && e.key <= "8") {
         e.preventDefault();
         state.inputBuffer += e.key;
-        const input = document.getElementById("typing-input");
-        input.value = state.inputBuffer;
+        syncFakeInput();
         updatePinyinHighlight();
         if (!state.isActive) {
           state.isActive = true;
@@ -2666,8 +2943,7 @@
         e.preventDefault();
         const lc = e.key.toLowerCase();
         state.inputBuffer += lc;
-        const input = document.getElementById("typing-input");
-        input.value = state.inputBuffer;
+        syncFakeInput();
         updatePinyinHighlight();
 
         if (!state.isActive) {
@@ -2698,15 +2974,11 @@
             state.currentWordErrors++;
             showErrorShake();
             playTone("wrong");
+            markFakeInputWrong();
             const pinyinDisplay = document.getElementById("pinyinDisplay");
             if (pinyinDisplay) {
               const chars = pinyinDisplay.querySelectorAll(".pinyin-char");
               if (chars[expectedIdx]) chars[expectedIdx].classList.add("wrong");
-            }
-            const input = document.getElementById("typing-input");
-            if (input) {
-              input.classList.add("wrong-input");
-              setTimeout(function() { input.classList.remove("wrong-input"); }, 300);
             }
           }
         }
@@ -2750,6 +3022,27 @@
         display.classList.remove("error-shake");
         pinyin.classList.remove("error-flash");
       }, 400);
+    }
+
+    function syncFakeInput() {
+      const fake = document.getElementById("fakeInput");
+      if (!fake) return;
+      const typed = fake.querySelector(".fake-typed");
+      if (typed) typed.textContent = state.inputBuffer || "";
+      const input = document.getElementById("typing-input");
+      if (input) input.value = state.inputBuffer || "";
+      if ((state.inputBuffer || "").length === 0) {
+        fake.classList.remove("focused");
+      } else {
+        fake.classList.add("focused");
+      }
+    }
+
+    function markFakeInputWrong() {
+      const fake = document.getElementById("fakeInput");
+      if (!fake) return;
+      fake.classList.add("wrong");
+      setTimeout(function() { fake.classList.remove("wrong"); }, 320);
     }
 
     function burstParticles() {
@@ -2814,8 +3107,7 @@
       state.wrongChars = 0;
       state.totalTyped = 0;
       state.inputBuffer = "";
-      const input = document.getElementById("typing-input");
-      input.value = "";
+      syncFakeInput();
       updatePinyinHighlight();
       renderWord();
       updateStatus();
@@ -2845,8 +3137,7 @@
         pickFreeWord();
       }
       state.inputBuffer = "";
-      const input = document.getElementById("typing-input");
-      input.value = "";
+      syncFakeInput();
       updatePinyinHighlight();
     }
 
@@ -3090,6 +3381,7 @@
           const hint = document.getElementById("imeHint");
           if (hint) hint.style.display = "none";
           e.target.value = state.inputBuffer || "";
+          syncFakeInput();
           renderWord();
         });
         input.addEventListener("input", function(e) {
@@ -3097,6 +3389,7 @@
           if (!/^[a-zA-Z^1-8]*$/.test(e.target.value)) {
             e.target.value = state.inputBuffer || "";
           }
+          syncFakeInput();
         });
         input.addEventListener("blur", function() {
           isComposing = false;
@@ -3105,10 +3398,29 @@
         });
       }
 
+      const fakeInput = document.getElementById("fakeInput");
+      if (fakeInput) {
+        fakeInput.addEventListener("click", function() {
+          if (input) input.focus();
+        });
+      }
+
+      const inputZone = document.querySelector(".input-zone");
+      if (inputZone) {
+        inputZone.addEventListener("click", function(e) {
+          if (e.target === inputZone || e.target.id === "burstContainer") {
+            if (input) input.focus();
+          }
+        });
+      }
+
       const practicePanel = document.getElementById("practicePanel");
       if (practicePanel) {
         practicePanel.addEventListener("click", function(e) {
-          if (e.target.id !== "typing-input" && e.target.tagName !== "BUTTON") {
+          if (e.target.id !== "typing-input" &&
+              e.target.id !== "fakeInput" &&
+              !e.target.closest(".fake-input") &&
+              e.target.tagName !== "BUTTON") {
             focusInput();
           }
         });
@@ -3128,6 +3440,7 @@
           input.setSelectionRange(len, len);
         } catch (e) {}
       }
+      syncFakeInput();
     }
 
     // ---------- 启动流程 ----------
@@ -3144,7 +3457,11 @@
       updateStatus();
 
       setTimeout(function() {
-        Router.navigate("home");
+        document.getElementById("view-loader").classList.remove("active");
+        document.getElementById("view-home").classList.add("active");
+        Router.current = "home";
+        historyStack = ['home'];
+        Router.updateNav();
       }, 1500);
     });
 
